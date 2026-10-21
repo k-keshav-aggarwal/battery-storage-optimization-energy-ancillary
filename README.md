@@ -1,12 +1,12 @@
-# Anomaly-Aware Battery Dispatch: A VAE-Based Detection Pipeline for Robust Energy Market Optimization
+# Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning
 
 [![IEEE Paper](https://img.shields.io/badge/IEEE-Transactions-blue.svg)](paper/main.tex)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-green.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-This repository contains the official, leak-free, reproducible implementation and paper manuscript for **"Anomaly-Aware Battery Dispatch: A VAE-Based Detection Pipeline for Robust Energy Market Optimization"**.
+This repository contains the official, leak-free, reproducible implementation and manuscript for **"Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning"**.
 
-The framework combines a **Variational Autoencoder (VAE)**, **Isolation Forest (iForest)**, and **Local Outlier Factor (LOF)** anomaly detection ensemble with an **XGBoost** classifier and a **24-hour Day-Ahead Rolling Horizon Linear Programming Dispatcher (Pyomo / HiGHS)** to protect Battery Energy Storage Systems (BESS) from price-manipulation attacks in wholesale electricity markets (CAISO).
+The framework combines **Gated Recurrent Unit (GRU) Autoencoders**, **LSTM Autoencoders**, and **Multi-Hub Graph Neural Networks (GNN)** with **Tabular Q-Learning** and a causal Day-Ahead price-response dispatcher to maximize battery energy storage arbitrage while defending against price-tampering attacks in CAISO wholesale electricity markets.
 
 ---
 
@@ -31,9 +31,9 @@ battery-storage-optimization-energy-ancillary/
 │   ├── run_gnn_eval.py         # GNN baseline comparison runner
 │   ├── pull_prices.py          # Gridstatus CAISO data downloader
 │   └── gnn_vs_multivariate_control.py
-├── notebooks/                  # Canonical & archived Jupyter notebooks
-│   ├── Paper_Code_v2.1.ipynb   # Executed canonical notebook
-│   └── archive/                # Historical experimental notebook variants
+├── notebooks/                  # Canonical Jupyter notebook
+│   └── Paper_Code_v2.1.ipynb   # Executed canonical notebook
+├── archives/                   # Historical experimental notebook variants & legacy drafts
 ├── paper/                      # IEEE LaTeX source & bibliography
 │   ├── main.tex                # Submission manuscript source
 │   └── references.bib          # BibTeX references

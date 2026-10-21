@@ -8,6 +8,7 @@ import os
 import sys
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -138,6 +139,45 @@ def test_splits_are_disjoint_and_ordered():
     assert (tr & va).sum() == 0 and (va & te).sum() == 0 and (tr & te).sum() == 0
     assert tr.sum() and va.sum() and te.sum()
     assert h.datetime[tr].max() < h.datetime[va].min() < h.datetime[te].min()
+
+
+def test_breakeven_precision_neutrality():
+    """Verify that p* achieves exact expected economic neutrality."""
+    # For arbitrary positive TP gain and negative FP penalty
+    v_tp = 23.93
+    v_fp = -64.28
+    p_star = abs(v_fp) / (abs(v_fp) + v_tp)
+    expected_gain = p_star * v_tp + (1.0 - p_star) * v_fp
+    assert abs(expected_gain) < 1e-12, f"Expected gain at p* is not zero: {expected_gain}"
+
+
+def test_feature_pipeline_resilience_to_edge_cases():
+    """Features must remain finite even on flat or all-negative prices."""
+    dates = pd.date_range("2024-01-01", periods=300, freq="h")
+    flat = np.full(300, 25.0)
+    feats_flat = build_causal_features(dates, flat)[FEATURE_COLS]
+    assert np.isfinite(feats_flat.values).all(), "Flat price series produced non-finite features"
+
+    negative = np.full(300, -30.0)
+    feats_neg = build_causal_features(dates, negative)[FEATURE_COLS]
+    assert np.isfinite(feats_neg.values).all(), "Negative price series produced non-finite features"
+
+
+def test_battery_feasible_power_limits_under_efficiency():
+    """Verify continuous grid discharge power is physically bounded by available stored energy."""
+    # A fully charged 10 MWh battery discharging for 1h can deliver at most
+    # CAPACITY_MWH * EFFICIENCY_ONE_WAY MW to the grid.
+    e = EFFICIENCY_ONE_WAY
+    cap = CAPACITY_MWH
+    max_grid_delivery = cap * e  # 10 * 0.90 = 9.0 MW
+    assert max_grid_delivery <= MAX_DISCHARGE_MW
+    # Verify that a massive price spike does not drain more than available capacity
+    massive_spike = np.array([1000.0] * 24)
+    res = rolling_dispatch(massive_spike, massive_spike, initial_soc_frac=1.0)
+    # Total energy discharged in hour 0 must not exceed cap * e
+    assert res.discharge[0] <= max_grid_delivery + 1e-6
+    # SOC must remain >= 0
+    assert (res.soc >= -1e-6).all()
 
 
 if __name__ == "__main__":

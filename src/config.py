@@ -61,4 +61,4 @@ NON_REVERT_FRACTION = 0.9
 # ------------------------------------------------------------------- paths ---
 CACHE_DIR = "data_cache"
 ARTIFACT_DIR = "artifacts_v2"
-FIG_DIR = "figs_v2"
+FIG_DIR = "figs"
