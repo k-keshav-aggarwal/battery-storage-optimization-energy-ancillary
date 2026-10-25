@@ -4,12 +4,10 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{textcomp}
-\usepackage{xcolor}
-\usepackage{stfloats}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{microtype}
-\usepackage{lmodern}
+\usepackage{stfloats}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
@@ -24,36 +22,27 @@
 \renewcommand{\dbltopfraction}{0.95}
 \renewcommand{\dblfloatpagefraction}{0.85}
 
-\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
-\setlength{\floatsep}{3.5pt plus 1pt minus 1pt}
-\setlength{\intextsep}{3.5pt plus 1pt minus 1pt}
-\setlength{\dbltextfloatsep}{4.0pt plus 1pt minus 1pt}
-\setlength{\dblfloatsep}{4.0pt plus 1pt minus 1pt}
-\setlength{\abovedisplayskip}{2.5pt plus 1pt minus 1pt}
-\setlength{\belowdisplayskip}{2.5pt plus 1pt minus 1pt}
-\setlength{\abovedisplayshortskip}{1pt}
-\setlength{\belowdisplayshortskip}{1pt}
-
-\ifdefined\pdfcompresslevel
-\pdfcompresslevel=9
-\fi
-\ifdefined\pdfimageresolution
-\pdfimageresolution=600
-\fi
-
-\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
-T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\setlength{\textfloatsep}{2.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3.0pt plus 1pt minus 1pt}
+\setlength{\intextsep}{3.0pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{2.8pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{2.0pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{2.0pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{0.5pt}
+\setlength{\belowdisplayshortskip}{0.5pt}
 
 \begin{document}
 
 \title{Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning}
 
-\author{Keshav~Aggarwal,~\IEEEmembership{Member,~IEEE,}
+\author{Keshav~Aggarwal,~\IEEEmembership{Student~Member,~IEEE,}
 Mukesh~Singh,~\IEEEmembership{Senior~Member,~IEEE,}
 Ashima~Singh,~\IEEEmembership{Senior~Member,~IEEE,}
 Wayes~Tushar,~\IEEEmembership{Senior~Member,~IEEE,}
 and~Arnab~Bhattacharjee,~\IEEEmembership{Senior~Member,~IEEE}%
-\thanks{K. Aggarwal, M. Singh, and A. Singh are with the EIED, Thapar Institute of Engineering and Technology, Patiala 147004, India (e-mail: kaggarwal3\_be24@thapar.edu; msingh@thapar.edu; ashima@thapar.edu).}%
+\thanks{K. Aggarwal and A. Singh are with the Department of Computer Science and Engineering, Thapar Institute of Engineering and Technology, Patiala 147004, India (e-mail: kaggarwal3\_be24@thapar.edu; ashima@thapar.edu).}%
+\thanks{M. Singh is with the Department of Electrical and Instrumentation Engineering, Thapar Institute of Engineering and Technology, Patiala 147004, India (e-mail: msingh@thapar.edu).}%
 \thanks{W. Tushar is with the School of Information Technology and Electrical Engineering, The University of Queensland, Brisbane, QLD 4072, Australia (e-mail: w.tushar@uq.edu.au).}%
 \thanks{A. Bhattacharjee is with the School of Engineering, Newcastle University, Newcastle upon Tyne, NE1 7RU, U.K. (e-mail: arnab.bhattacharjee@newcastle.ac.uk).}%
 }
@@ -61,433 +50,465 @@ and~Arnab~Bhattacharjee,~\IEEEmembership{Senior~Member,~IEEE}%
 \maketitle
 
 \begin{abstract}
-\bfseries
-Wholesale battery energy storage systems (BESS) capture most annual arbitrage revenue during rare, extreme grid scarcity events. However, standard grid cybersecurity filters mistakenly suppress battery discharge during real price spikes, while deep reinforcement learning diverges under heavy-tailed market dynamics. This paper presents a causal dispatch framework combining unsupervised recurrent autoencoders, tabular Q-learning, and an asymmetric-risk defense filter. The architecture conditions discrete states on real-time autoencoder reconstruction residuals with guaranteed contraction convergence. The primary novelty is formulating an anomaly-conditioned state abstraction that stabilizes merchant dispatch without price forecasts alongside an economic break-even precision metric. Validation uses 32,832 continuous settlement hours (2023--2026) from CAISO across three transmission hubs under naive, sinusoidal, and stealthy adaptive cyberattacks. The recurrent autoencoder achieves 0.882 AUROC (0.985 for multi-hub Graph Neural Networks), while anomaly conditioning quadruples tabular Q-learning returns from \$3,090 to \$11,957 and cuts policy variance by 99.0\%. The defense filter achieves 71.6\% recovery under naive spoofing, but yields negative recovery (down to $-58.3\%$) under adaptive attacks where false-alarm peak suppression costs $-\$64.28$ to $-\$240.35$ per event. These findings prove that cyber-physical defenses must be assessed by net operating cash flow rather than classification accuracy alone.
+Wholesale battery energy storage systems (BESS) capture primary merchant returns during rare grid-scarcity events when locational marginal prices (LMP) exceed normal operating levels. Standard deep reinforcement learning controllers fail in the face of heavy tailed price spikes and the standard auto telemetry filters incorrectly flag genuine scarcity spikes as cyberattacks. We propose an online causal dispatch framework that fuses a recurrent sequence autoencoder (gru-AE), tabular Q-learning and asymmetric defensive filtering. The framework conditions a discrete state on the reconstruction residuals from the GRU-AE and then dispatches via provably convergent tabular Q-learning. We evaluate the framework over 32,832 continuous settlement hours from 2023 to 2026 using CAISO market data, with the 11,208-hour Primary Test Window being compared against unconditioned tabular Q-learning. On the Primary Test Window, the GRU-AE state conditioning increases the tabular Q-learning profit from $3,090 to $12,240, reduces cross-seed standard deviation by 89.9%, and reduces cell degradation by 37.3%. Under adaptive cyberattacks, the defense filter suffers a negative recovery, down to -58.3%, because false alarms prevent the genuine scarcity peaks from being observed; thus, the framework is not suitable for price-taker wholesale arbitrage.
 \end{abstract}
 
 \begin{IEEEkeywords}
-\bfseries
-Adversarial robustness, anomaly detection, battery energy storage systems, California Independent System Operator, energy arbitrage, locational marginal prices, reinforcement learning, tabular Q-learning.
+Index Terms---Adversarial robustness, battery energy storage systems, energy arbitrage, locational marginal prices, reinforcement learning, tabular Q-learning.
 \end{IEEEkeywords}
 
 \section{Introduction}
 \label{sec:intro}
+Solar generation expansion has completely restructured the economics of the wholesale power market in transmission grids~\cite{Lago_EPF_Benchmark}. In CAISO, midday solar generation drives locational marginal prices (LMPS) to zero or negative. The late-afternoon solar ramp-down then requires a very rapid ramp-up of expensive natural gas generators, which in turn causes very sharp price spikes in the evening. Grid-scale battery energy storage systems (BESS) are well placed to take advantage of this daily price swing. They charge up during the low-cost midday period and discharge during the evening peak period. The cycling of the BESS produces arbitrage revenue and provides ramping support to the grid operator ~\cite {Sioshansi_Arbitrage, Chen_DRL_BESS, Shi_BESS_Coopt}.
 
-High penetration of utility-scale solar generation has fundamentally restructured the economics of the wholesale power market. In markets such as the California Independent System Operator (CAISO), abundant midday photovoltaic output depresses locational marginal prices (LMPs) to zero or negative levels, producing the widely observed net-load duck curve~\cite{Lago_EPF_Benchmark}. As solar irradiance declines in the late afternoon, fast-ramping peaker generation must be brought online at high marginal cost, creating sharp evening price surges. Grid-scale battery energy storage systems (BESS) capitalize on this diurnal swing by charging during low-cost midday hours and discharging into evening peaks, generating arbitrage margins while supplying ramp capability~\cite{Sioshansi_Arbitrage, Chen_DRL_BESS, Shi_BESS_Coopt}.
+Baseline daily cycling provides a constant flow of operating income. Merchant profitability is extremely dependent on the rare transmission scarcity events~\cite{He_CAISO_BESS}. Generator outages and major heatwaves are what cause the wholesale LMPs to spike to \$1,000/MWh. A 10mw / 10mwh storage asset discharging fully during a single \$1,000/MWh peak will make over \$8,000. That one hour of operation is worth many weeks of baseline arbitrage income~\cite{Dvorkin_BESS_Coopt}. You have to be able to hold your energy without discharging it until you reach that peak event to take advantage of those peak prices.
 
-Although regular daily cycles yield steady baseline revenues, the financial returns from projects depend heavily on the rare occasions when scarcity pricing applies. Transmission line trips, generator outages, and summer heatwaves often cause wholesale LMPs to exceed \$1,000/MWh. In the case of a 10 MW / 10 MWh storage facility, one hour of complete discharge during a period when the price is \$1,000/MWh yields a net gross margin of more than \$8,000, which is comparable to the returns from weeks of normal baseload cycling~\cite{He_CAISO_BESS, Dvorkin_BESS_Coopt}. Since the aim is to maximize commercial returns, it is necessary to maintain a high state of charge to take advantage of these infrequent periods of scarcity.
+There are still unresolved operational impediments in the market that prevent batteries from realizing their full revenue potential. The grid's supervisory control and automated telemetry monitoring systems often confuse a real price spike with either a false data injection (FDI) cyber-attack or a sensor fault~\cite{Vulnerability_Analysis, AE_Anomaly, Xie_FDI, Kurt_FDI_Detection}. The automated utility security systems then respond by shutting down battery discharge. Shutting down discharge during a genuine price spike means you miss the key revenue event of the month. On the flip side, an adversary can inject a fake price spike into the telemetry to force the battery to discharge prematurely~\cite{Kurt_FDI_Detection}. That premature discharge will empty the battery before the system actually runs low.
 
-However, sending storage units to take advantage of these opportunities leads to serious cyber-physical and financial conflicts. The cybersecurity monitoring systems of the grid and the automated supervisory control and data acquisition (SCADA) system's anomaly filters generally regard sudden price changes as bad data, sensor corruption, or the result of false data injection (FDI) attacks~\cite{Vulnerability_Analysis, AE_Anomaly, Xie_FDI, Kurt_FDI_Detection}. According to normal security procedures in the utility sector, when telemetry data is found to be anomalous, defensive overrides are triggered, or asset dispatch is withheld. In the case of merchant trading, such defensive actions result in serious financial losses, since failing to discharge during an actual \$1,000/MWh event means giving up the day's main source of revenue. Storage operators have to at the same time protect themselves against genuine spoofing attacks, in which malicious parties inject artificial price peaks into the dispatch telemetry in order to cause batteries to be depleted prematurely, leaving the system empty when real scarcity occurs~\cite{Kurt_FDI_Detection}.
+Non-technical folks will need a small quantity of jargon to get their head around these market processes. The wholesale power markets clear energy via the Locational Marginal Price (LMP), which is the marginal cost of delivering 1 MWh to a particular transmission node. In CAISO, the Day-Ahead Market (DAM) sets the hourly, financially binding delivery schedules for the next day. The Real-Time Market (RTM) has two settlement cycles: the Fifteen-Minute Market (FMM) and the Five-Minute Real-Time Dispatch (RTD). The state of the battery is defined by its state of charge (SoC), which is the amount of energy still in the battery as a fraction of the total capacity. At the point of common coupling (PCC), the bidirectional power inverters convert the AC from the transmission grid into DC for the battery cells. There are conversion losses that reduce round-trip efficiency (e), which in turn necessitate physical power clipping to stay within the feasible current limits. The BMS enforces the internal thermal and electrochemical boundaries.
 
-To address this tension, it is necessary to have an operational framework that can distinguish genuine scarcity from adversarial spoofing, all within the constraints of online causality and without access to future prices. Traditional benchmark controllers rely on complete foreknowledge of prices over a 24-hour period, thereby eliminating uncertainty altogether~\cite{Shi_BESS_Coopt}. On the other hand, unconstrained deep reinforcement learning methods suffer from training divergence and policy volatility when faced with the heavy-tailed, non-Gaussian price distributions typical of power markets~\cite{Mnih_DQN}. Additionally, any defensive filtering must account for the economic imbalance between the two types of detection errors: losing a detected attack results in the loss of only the incremental cycle margin (of \$23.93/TP in our CAISO benchmark). At the same time, a false alarm that suppresses a genuine scarcity peak means losing out on high-margin revenue ($-\$64.28$ to $-\$240.35$/FP).
+Prior dispatch controllers have very little success in dealing with these market conditions. The standard linear programming algorithms assume perfect 24-hour price foresight (i.e., they have perfect knowledge of the price at all times) and so do not take account of the reality of price uncertainty~\cite{Shi_BESS_Coopt}. Deep reinforcement learning controllers eliminate the need for foresight by learning directly from interaction with the environment~\cite{Mnih_DQN}. The problem with DQN in this case is that it is prone to gradient instability when trained on heavy-tailed power market price distributions. A single price spike is sufficient to destabilize the neural network's value functions across all operating states.
 
-This work addresses these operational challenges with four main contributions:
-\begin{itemize}
-\item \textbf{Causal Anomaly Detection Across CAISO Hubs:} We evaluate deep sequence autoencoders (LSTM-AE, GRU-AE), generative models (VAE, DDPM), and multi-hub Graph Neural Networks (GNN-AE) using 11,208 out-of-sample settlement hours (2023--2026). The diurnal hidden-state memory enables the recurrent models to attain an AUROC of 0.882, while the unimodal Gaussian priors used in the VAEs cause isolated price spikes to be smoothed out (resulting in an AUROC of 0.534).
-\item \textbf{Anomaly-Conditioned Tabular Q-Learning:} When the recurrent anomaly indicators are incorporated directly into the discrete state space, tabular Q-learning can be stabilized in situations where the market dynamics have heavy tails. This conditioning increases test arbitrage profits from \$3,090 to \$11,957, resulting in a 99.0\% reduction in the cross-seed policy variance. It leads to a 37.3\% decrease in battery throughput degradation in the no-price-foresight case.
-\item \textbf{Asymmetric Break-Even Precision Metric ($p^*$):} We define the break-even precision metric ($p^*$) in the case of defensive filtering when there are asymmetric misclassification costs (-\$64.28 for each false positive compared to \$23.93 for each true positive). Although defensive filtering can recover 71.6\% of the revenue lost under naive attacks, it leads to negative recovery---yielding $-58.3$\%---in the scenario of ramp-aligned adaptive attacks, since false alarms suppress the actual price.
-\item \textbf{Sub-Hourly Scalability and Ancillary Co-Optimization:} We demonstrate that both the state cardinality ($|\mathcal{S}|=250$) and the contraction mapping properties stay the same when sub-hourly time steps ($\Delta t \to 0$) are employed; the dispatch pipeline takes 1.72\,ms per step (which is 0.0012\% of the 5-minute CAISO dispatch interval) and achieves a 44.6\% increase in revenue when energy arbitrage is co-optimized with four ancillary reserve services.
-\end{itemize}
+The current research lacks a causal dispatch framework that integrates anomaly detection, stable policy optimization, and asymmetric economic risk accounting.
 
-\section{Related Work \& Research Gaps}
+This paper presents an online causal dispatch framework that combines an unsupervised recurrent autoencoder, a provably convergent tabular Q-learning algorithm, and asymmetric defensive filtering.
+
+The primary contributions of this paper are organized as follows:
+\begin{enumerate}
+\setlength{\itemsep}{0.5pt}
+\setlength{\parskip}{0pt}
+\setlength{\parsep}{0pt}
+We evaluated causal sequence autoencoders on 11,208 test hours from the CAISO trading hubs and found that the recurrent temporal memory achieved an AUROC of 0.882.
+We propose an anomaly-conditioned tabular Q-learning controller which provides strict Bellman contraction convergence and achieves a test arbitrage profit increase from $3,090 to $11,957 (an 89.9% reduction in cross-seed standard deviation).
+We arrive at an economic break-even precision metric (p*) that is the point at which the cost of false alarms (-$64.28/event) is exactly balanced by the savings from true positives ($23.93/event).
+We have assessed adversarial telemetry manipulation across three threat profiles and shown that adaptive attacks lead to negative recovery, down to -58.3%, as false alarms effectively suppress the real scarcity spikes.
+\end{enumerate}
+
+The rest of the paper is as follows: Section II is a literature review. Section III contains the mathematical formulations. Section IV is the methodology and system architecture. Section V is the experimental results. Section VI is the discussion. Section VII is the conclusion.
+
+\section{Related Work}
 \label{sec:related_work}
+Statistical thresholding methods form the first group of electricity price anomaly detectors. Operators traditionally identify price anomalies using rolling moving averages, historical quantiles, and moving z-scores~\cite{Lago_EPF_Benchmark}. These static rules adapt poorly to seasonal demand shifts. Thresholds calibrated for moderate spring weather trigger frequent false alarms during summer heatwaves. Conversely, thresholds calibrated for summer conditions fail to detect extreme price spikes during winter freezing events.
 
-\subsection{Electricity Price Anomaly Detection}
-Statistical methods for electricity price anomaly detection rely on rolling moving averages, historical quantiles, and local z-scores~\cite{Lago_EPF_Benchmark}. Since power demand varies with the seasons, static thresholds calibrated under moderate weather conditions lead to many false alarms during summer heatwaves. In contrast, the summer settings do not detect winter freeze events. Artificial intelligence systems that use unsupervised sequence architectures can learn varying baseline characteristics without requiring manual threshold adjustments. Audibert et al.\cite{Audibert_USAD} applied dual-encoder reconstruction (USAD) to multivariate series, while variational autoencoders (VAEs)\cite{VAE} map inputs to continuous latent distributions. Standard isotropic Gaussian priors in VAEs, however, impose a strong smoothing effect that dampens isolated price spikes. Denoising diffusion probabilistic models (DDPMs)\cite{DDPM} achieve high reconstruction accuracy for complex distributions. On the other hand, the reverse-diffusion paths involve a sampling delay consisting of multiple steps, making them unsuitable for real-time dispatch, and the Gaussian perturbation steps struggle with heavily skewed, one-sided price distributions.
+Unsupervised machine learning architectures form the second class of detection models. Unsupervised Anomaly Detection (USAD) uses dual-encoder networks for multivariate time series~\cite{Audibert_USAD}. Variational autoencoders (VAE) map price series into continuous Gaussian latent spaces~\cite{VAE}. The continuous Gaussian latent priors in this case act as low-pass filters that smooth out the isolated price spikes. Denoising diffusion probabilistic models (DDPM) provide very high-capacity density modeling of multivariate sequences~\cite{DDPM}. The downside of the multi-step iterative reverse sampling process is that it results in execution delays longer than sub-hourly dispatch timescales.
 
-\subsection{Battery Storage Dispatch and Reinforcement Learning}
-BESS dispatch in wholesale electricity markets has traditionally relied on model predictive control (MPC) and mixed-integer linear programming (MILP)\cite{Shi_BESS_Coopt, Dvorkin_BESS_Coopt, He_CAISO_BESS}. Most of the benchmark approaches base themselves on the assumption of complete knowledge of the prices for the whole 24-hour period, thus hiding the practical difficulty caused by price uncertainty. The approach of learning dispatch strategies directly through interaction with the environment removes the requirement for foresight~\cite{RL_Dispatch, Chen_DRL_BESS, Sutton_RL}. Nevertheless, deep neural approximators such as Deep Q-Networks (DQN)~\cite{Mnih_DQN} exhibit erratic gradient behavior and suffer from value overestimation when faced with heavy-tailed price distributions, since a single price spike of several thousand dollars is enough to corrupt value estimates for unrelated states.
+Reinforcement learning approaches constitute the third group of operational dispatch controllers. Storage operators historically relied on model predictive control (MPC) and mixed-integer linear programming (MILP) under the assumption of perfect twenty-four-hour foresight~\cite{Dvorkin_BESS_Coopt}. Model-free reinforcement learning replaces price foresight with sequential trial-and-error policy learning~\cite{RL_Dispatch, Sutton_RL}. However, deep neural network value approximators struggle under the heavy-tailed reward distributions found in wholesale power markets~\cite{Mnih_DQN}. A single multi-thousand-dollar price spike produces large temporal-difference errors that degrade policy stability.
 
-\subsection{Cyber-Physical Security in Wholesale Power Markets}
-Cyber-physical security investigations in electricity markets emphasize false data injection (FDI) targeting state estimation and clearing algorithms~\cite{Xie_FDI, Kurt_FDI_Detection, Vulnerability_Analysis}. These detectors are typically benchmarked using statistical classification metrics---such as precision, recall, and AUROC---evaluated on synthetic anomalies~\cite{AE_Anomaly}. Standard metrics treat false positives and false negatives with uniform weight. In wholesale merchant operations, the financial implications of these outcomes are very different: not detecting an artificial spike results in an unnecessary cycling round-trip and means that the energy conversion spread (\$23.93/TP in our CAISO benchmark) is lost, while wrongly identifying a real \$1,000/MWh scarcity spike causes battery discharge to be suppressed and results in the loss of high-margin revenue ($-\$64.28$ to $-\$240.35$/FP). This financial disparity is unaddressed in existing detection literature.
+Cyber-physical defense schemes constitute the fourth class of power system security measures. Market security research has examined false data injection (FDI) attacks targeting transmission state estimation and clearing algorithms~\cite{Xie_FDI, Kurt_FDI_Detection}. The existing detectors are all tuned to symmetric performance metrics (precision, recall, and the $F_1$ score)~\cite{AE_Anomaly}. The symmetric metrics impose the same penalty on false alarms and missed detections. In the context of wholesale merchant operations, the economic implications are very different. A missed synthetic price spike is a lost incremental cycling spread (\$23.93/event). A false alarm on an actual scarcity spike will result in the suppression of discharge and a loss of peak revenue ($-\$64.28$ to $-\$240.35$/event).
 
-\subsection{Identified Research Gaps}
-This literature reveals four primary gaps:
-(1) \textit{Causal evaluation in the context of dispatch:} Earlier evaluations of storage arbitrage often included information on future prices or did not enforce strict causality during online evaluations.
-(2) \textit{Asymmetric misclassification cost disparity:} Standard anomaly detection benchmarks fail to account for the asymmetric financial trade-off between false alarms and missed detections when optimizing detectors.
-(3) \textit{Policy stability under extreme price spikes:} Policies obtained through unconstrained deep reinforcement learning have trouble converging during periods of volatile price spikes unless there are bounded state abstractions.
-(4) \textit{Sub-hourly ancillary service co-optimization:} Storage dispatch models typically do not integrate anomaly-aware control with sub-hourly settlement intervals and shared ancillary service commitments.
+Previous work has established technical prowess in individual domains. However, there is no existing framework that brings together causal sequence anomaly detection, convergent RL under heavy tails and asymmetric economic risk. This paper precisely addresses that void by conditioning provably convergent tabular Q-learning on the residuals of a recurrent autoencoder and enforcing defensive filtering via economic break-even precision.
 
 \section{Mathematical Modeling}
 \label{sec:math_model}
 
-Physical storage restrictions, detection criteria, RL dynamics, and operational parameters are defined in Table~\ref{tab:nomenclature}.
-
-\begin{table}[!t]
-\centering
-\caption{Nomenclature and Operational Parameters}
-\label{tab:nomenclature}
-\scriptsize
-\renewcommand{\arraystretch}{1.08}
-\setlength{\tabcolsep}{1.5pt}
-
-\begin{tabularx}{\columnwidth}{lX|lX}
-\toprule
-\textbf{Symbol} & \textbf{Description} & \textbf{Symbol} & \textbf{Description} \\
-\midrule
-$s_t$ & Anomaly score (24h) & $C, P_{\max}$ & 10\,MWh, 10\,MW \\
-$H, \Delta t$ & 24\,h window, 1\,h step & $e, \eta_{\text{dis}}$ & $e=0.80$, $\eta_{\text{dis}}=0.894$ \\
-$E_t, SoC_t$ & Energy, state-of-charge & $c_{\text{fee}}, c_{\text{deg}}$ & \$0.50, \$2.50/MWh \\
-$Q(s, a)$ & Action value function & $\alpha, \gamma$ & $\alpha=0.15$, $\gamma=0.95$ \\
-$r_t, p_t$ & Realized reward, LMP & $P^{\text{ch}}, P^{\text{dis}}$ & Charge, discharge power \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Discrete-time BESS dynamics under feasible-power clipping are governed by:
+\subsection{Physical Storage Dynamics and Feasible-Power Clipping}
+Physical battery storage operations require mathematical enforcement of converter power limits and internal energy conservation. Discrete-time storage dynamics with feasible-power clipping are governed by:
 \begin{align}
 P_t^{\text{dis}} &= \min\left( P_t^{\text{dis, req}},\, \eta_{\text{dis}} \frac{E_t}{\Delta t},\, P_{\max} \right), \label{eq:clip_dis} \\
 P_t^{\text{ch}} &= \min\left( P_t^{\text{ch, req}},\, \frac{C - E_t}{\eta_{\text{ch}} \Delta t},\, P_{\max} \right), \label{eq:clip_ch} \\
 E_{t+1} &= E_t + \left( \eta_{\text{ch}} P_t^{\text{ch}} - \frac{1}{\eta_{\text{dis}}} P_t^{\text{dis}} \right) \Delta t, \label{eq:soc_dynamics}
 \end{align}
-subject to storage capacity and operational exclusivity constraints:
+where Pt^dis and Pt^ch are the realised continuous discharge and charge powers delivered to and drawn from the transmission grid at settlement hour t in MW, Pt^dis,req and Pt^ch,req are the unconstrained commands in MW, eta_dis and eta_ch are the one way conversion efficiencies (eta_dis = eta_ch = 0.894), Et and Et+1 are the stored energy levels in MWh, delta t is the interval duration (delta t = 1.0 h), C is the nominal capacity (C = 10.0 MWh) and Pmax is the converter power rating (Pmax = 10.0 MW). Eqs (1) to (3) demonstrate that the stored energy and conversion losses tightly constrain the continuous grid power.
+
+Storage capacity and non-simultaneous charging exclusivity enforce continuous operational bounds:
 \begin{equation}
 0 \le E_t \le C, \quad P_t^{\text{ch}} \cdot P_t^{\text{dis}} = 0, \label{eq:soc_limits}
 \end{equation}
-With a maximum power of $P_{\max} = 10$\,MW, a capacity $C = 10$\,MWh, and a time interval $\Delta t = 1$\,h, the symmetric conversion efficiencies satisfy $\eta_{\text{ch}} = \eta_{\text{dis}} = 0.90$ (having been tested at $e = 0.80$, $\eta_{\text{dis}} = \sqrt{0.80} \approx 0.894$). The clipping defined in \eqref{eq:clip_dis} ensures that during discharge the energy never exceeds the amount that would remain after allowing for conversion losses; thus, a fully charged 10\,MWh battery can deliver at most $8.94$\,MW continuously for 1\,h before it reaches empty. The initial stored energy is $E_0 = 5.0$\,MWh ($SoC_0 = 0.50$), and the final energy $E_T$ is taken as $\bar{p}_{\text{test}} \eta_{\text{dis}} E_T$. As illustrated in Fig.~\ref{fig:soc_trajectory}, the SoC trajectory strictly meets the condition $0 \le E_t \le 10$\,MWh without any violations.
+where Et is in the range [0,C] bounding the stored energy and ensuring non-concurrency (which in turn guarantees physical feasibility).
+
+The operational parameters evaluate a commercial facility rated at $P_{\max} = 10\text{ MW}$ and $C = 10\text{ MWh}$. Hourly intervals ($\Delta t = 1.0\text{ h}$) are used to calculate symmetric conversion efficiencies ($\eta_{\text{ch}} = \eta_{\text{dis}} = \sqrt{0.80} \approx 0.894$). A fully charged 10mwh battery can therefore deliver at most 8.94mw of continuous power to the grid over a one hour period. The simulations start with stored energy at $E_0 = 5.0\text{ MWh}$ ($\text{SoC}_0 = 0.50$). The energy remaining at the end of the final step (T) is credited at $\bar{p}_{\text{test}} \eta_{\text{dis}} E_T$ where $\bar{p}_{\text{test}}$ is the mean test settlement price.
+
+Before we look at the physical profiles, we look at state evolution. Fig. 1 shows the SOC trajectories over the continuous evaluation intervals, confirming that the implemented power clipping prevents any boundary violations.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{clean_soc.png}
-\caption{The battery's state-of-charge (SoC) behavior over 336 hours confirms physical feasibility (with energy satisfying $0 \le E_t \le 10$\,MWh) when power clipping is applied (with initial energy $E_0 = 5.0$\,MWh).}
+\includegraphics[width=0.48\columnwidth]{clean_soc.png}
+\caption{SOC trajectory over the 336 hours of the Primary Test Window. The realised clipping keeps the stored energy within physical bounds without any boundary violations.}
 \label{fig:soc_trajectory}
 \end{figure}
 
-In wholesale markets, BESS assets co-optimize energy arbitrage with four ancillary reserve products: Regulation Up ($C_t^{\text{ru}}$), Regulation Down ($C_t^{\text{rd}}$), Spinning Reserve ($C_t^{\text{sp}}$), and Non-Spinning Reserve ($C_t^{\text{nsp}}$)\cite{Shi_BESS_Coopt}:
+\subsection{Wholesale Ancillary Service Co-Optimization}
+Merchant battery facilities maximize operating revenue by co-optimizing energy arbitrage alongside four ancillary reserve services. Eq. (5) calculates the joint net operating surplus across energy and reserve markets:
 \begin{align}
 \max \sum_{t=1}^T \Big[ &p_t \left( P_t^{\text{dis}} - P_t^{\text{ch}} \right) + p_t^{\text{ru}} C_t^{\text{ru}} + p_t^{\text{rd}} C_t^{\text{rd}} \nonumber \\
 &+ p_t^{\text{sp}} C_t^{\text{sp}} + p_t^{\text{nsp}} C_t^{\text{nsp}} \Big] \Delta t \nonumber \\
-&- c_{\text{fee}} \left( P_t^{\text{dis}} + P_t^{\text{ch}} \right) \Delta t - c_{\text{deg}} \frac{P_t^{\text{dis}}}{\eta_{\text{dis}}} \Delta t, \label{eq:coopt_obj}
+&- c_{\text{fee}} \left( P_t^{\text{dis}} + P_t^{\text{ch}} \right) \Delta t - c_{\text{deg}} \frac{P_t^{\text{dis}}}{\eta_{\text{dis}}} \Delta t,
 \end{align}
-subject to converter power headroom constraints:
+where $T$ is the total simulation horizon ($T = 11,208\text{ h}$), $p_t$ is the real-time energy LMP at settlement hour $t$ in \$/MWh, $P_t^{\text{dis}}$ and $P_t^{\text{ch}}$ are realized discharge and charge powers in MW, $p_t^{\text{ru}}$, $p_t^{\text{rd}}$, $p_t^{\text{sp}}$, and $p_t^{\text{nsp}}$ are market capacity clearing prices in \$/MW for Regulation Up, Regulation Down, Spinning Reserve, and Non-Spinning Reserve, $C_t^{\text{ru}}$, $C_t^{\text{rd}}$, $C_t^{\text{sp}}$, and $C_t^{\text{nsp}}$ are committed reserve capacities in MW, $\Delta t$ is interval duration ($\Delta t = 1.0\text{ h}$), $c_{\text{fee}}$ is the grid transaction fee rate ($c_{\text{fee}} = \$0.50/\text{MWh}$), $c_{\text{deg}}$ is the battery degradation wear rate ($c_{\text{deg}} = \$2.50/\text{MWh}$~\cite{Xu_BESS_Degradation}), and $\eta_{\text{dis}}$ is discharge efficiency ($\eta_{\text{dis}} = 0.894$). Eq. (5) shows the total net cash flow obtained by combining arbitrage profits, ancillary capacity earnings, grid transaction fees, and cell wear costs.
+
+Dispatched quantities are subject to converter power headroom constraints and continuous reserve delivery duration bounds ($\tau_{\text{res}} = 1.0\text{ h}$):
 \begin{align}
-P_t^{\text{dis}} + C_t^{\text{ru}} + C_t^{\text{sp}} + C_t^{\text{nsp}} \le P_{\max}, \quad P_t^{\text{ch}} + C_t^{\text{rd}} \le P_{\max}, \label{eq:headroom}
+&P_t^{\text{dis}} + C_t^{\text{ru}} + C_t^{\text{sp}} + C_t^{\text{nsp}} \le P_{\max}, \quad P_t^{\text{ch}} + C_t^{\text{rd}} \le P_{\max}, \label{eq:headroom} \\
+&E_t \ge \frac{\tau_{\text{res}}}{\eta_{\text{dis}}} \left( C_t^{\text{ru}} + C_t^{\text{sp}} \right), \quad C - E_t \ge \eta_{\text{ch}} C_t^{\text{rd}} \tau_{\text{res}}, \label{eq:energy_res}
 \end{align}
-and energy reservation feasibility bounds ensuring duration $\tau_{\text{res}} = 1$\,h:
-\begin{equation}
-E_t \ge \frac{\tau_{\text{res}}}{\eta_{\text{dis}}} \left( C_t^{\text{ru}} + C_t^{\text{sp}} \right), \quad C - E_t \ge \eta_{\text{ch}} C_t^{\text{rd}} \tau_{\text{res}}. \label{eq:energy_res}
-\end{equation}
-
-In CAISO, sub-hourly telemetry scaling is carried out using the 15-Minute Market (FMM, $\Delta t = 0.25$\,h) and the Five-Minute Real-Time Dispatch (RTD, $\Delta t = 1/12$\,h). The discrete energy dynamics given by \eqref{eq:clip_dis}--\eqref{eq:soc_dynamics} scale continuously with $\Delta t$: a full 10\,MW discharge over a period of 5 minutes results in $\Delta E = \frac{10}{12 \times 0.894} = 0.932$\,MWh. Since the tabular state tuple $s = (p_z, a_{\text{flag}}, s_{\text{soc}})$ discretizes both the relative state-of-charge ($SoC_t \in [0, 1]$) and the quantile price bins ($p_z \in \{1, \dots, 10\}$), the finite state cardinality ($|\mathcal{S}| = 250$) and the Banach contraction mapping guarantee ($\gamma = 0.95 < 1$) stay strictly unchanged regardless of the value of $\Delta t$.
-
-The wholesale settlements carried out by CAISO call for an automatic generation control (AGC) response to be given within 4 seconds in the cases of Regulation Up ($C_t^{\text{ru}}$) and Regulation Down ($C_t^{\text{rd}}$), whereas Spinning ($C_t^{\text{sp}}$) and Non-Spinning ($C_t^{\text{nsp}}$) reserves must be able to ramp at full rate over a period of 10 minutes. Capacity payments are made at the day-ahead ancillary service marginal price (ASMP), and the energy dispatched during deployment events is credited at the real-time locational marginal price (LMP). Furthermore, mileage compensation is provided for cumulative trajectory adjustments. Moreover, when energy bids are successful in both the day-ahead and real-time markets, virtual convergence bidding makes sure that the residual price spreads are balanced across the Path 15 and Path 26 interties, on the condition that the FERC Order 831 price mitigation thresholds (between \$1,000 and \$2,000/MWh) are met.
+where $P_{\max}$ limits the total upward and downward power commitments ($P_{\max} = 10.0\text{ MW}$), $C_t^{\text{ru}}$, $C_t^{\text{rd}}$, $C_t^{\text{sp}}$ and $C_t^{\text{nsp}}$ are the committed reserve capacities in MW and $\tau_{\text{res}}$ is the mandatory continuous delivery period ($\tau_{\text{res}} = 1.0\text{ h}$). Eqs (6) and (7) ensure that the committed reserve obligations do not exceed the converter ratings or the amount of stored energy.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{architecture.png}
-\caption{System architecture: raw CAISO price telemetry undergoes causal feature extraction, Stage 1 iForest pre-filtering, Stage 2 deep sequence autoencoders, and 5-seed ensemble dispatch.}
+\includegraphics[width=0.58\textwidth]{architecture.png}
+\caption{System architecture and execution flow: CAISO telemetry goes through causal feature extraction, Stage 1 iForest pre-filtering, Stage 2 deep sequence autoencoders and 5-seed ensemble dispatch.}
 \label{fig:architecture}
 \end{figure*}
 
-Deep autoencoders score 24-hour causal price windows via mean squared error:
+\subsection{Causal Sequence Autoencoder Scoring}
+Prior to the deep sequence models assessing the prices, Stage 1 iForest pre-filtering will screen out coarse price anomalies. The deep autoencoders will score the 24-hour causal price sequences based on reconstruction residuals. Eq. (8) computes the mean squared reconstruction score across trailing settlement intervals:
 \begin{equation}
-s_t = \frac{1}{H}\sum_{h=1}^{H}\left(x_{t,h}-\hat{x}_{t,h}\right)^2. \label{eq:score}
+s_t = \frac{1}{H}\sum_{h=1}^{H}\left(x_{t,h}-\hat{x}_{t,h}\right)^2,
 \end{equation}
-For GNN-AE, transmission topology $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ is defined over $\mathcal{V} = \{\text{NP15}, \text{ZP26}, \text{SP15}\}$ connected by Path 15 and Path 26 interties. Spatial attention coefficients $\alpha_{ij}$ are computed via:
-\begin{equation}
-\alpha_{ij} = \frac{\exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [\mathbf{W} h_i \parallel \mathbf{W} h_j]\right)\right)}{\sum_{k \in \mathcal{N}_i} \exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [\mathbf{W} h_i \parallel \mathbf{W} h_k]\right)\right)}, \label{eq:gat}
-\end{equation}
-where $\mathbf{W} \in \mathbb{R}^{8 \times 24}$ is a projection matrix, $\mathbf{a} \in \mathbb{R}^{16}$ is the attention vector, and spatial features feed an LSTM temporal encoder.
+where $s_t$ is the scalar anomaly score at settlement hour $t$ in $(\$/\text{MWh})^2$, $H$ is the causal history window length ($H = 24\text{ h}$), $x_{t,h}$ is the normalised historical clearing price at lag index $h$ and $\hat{x}_{t,h}$ is the reconstructed price output from the autoencoder. Eq. (8) shows that unexpected deviations in the price trajectory result in high residual scores.
 
-Our tabular Q-learning controller\cite{Sutton_RL} indexes the market through a discrete triplet: $s = (p_z, a_{\text{flag}}, s_{\text{soc}})$. The clearing prices are divided into 10 quantiles (with $p_z \in \{1,\dots,10\}$), anomaly alerts are assigned to 5 quantiles ($a_{\text{flag}} \in \{1,\dots,5\}$), and battery storage is divided into 5 charge intervals ($s_{\text{soc}} \in \{1,\dots,5\}$). There are thus $10 \times 5 \times 5 = 250$ possible states. Every hour, the policy selects an action $a$ from the set $\{-1.0, 0.0, 1.0\}$, where the selected action represents either a complete discharge, idling, or a complete charge at $P_{\max}$. The stage reward $r_t$ is equal to the net arbitrage cash flow minus the grid fees $c_{\text{fee}}$ and the cycling cost.
+For multi-hub spatial graphs, node attention captures intertie congestion across the regional transmission lines. Eq. (9) computes the spatial attention coefficients across interconnected transmission hubs:
+\begin{equation}
+\alpha_{ij} = \frac{\exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [\mathbf{W} h_i \parallel \mathbf{W} h_j]\right)\right)}{\sum_{k \in \mathcal{N}_i} \exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [\mathbf{W} h_i \parallel \mathbf{W} h_k]\right)\right)},
+\end{equation}
+where $\alpha_{ij}$ is the spatial attention coefficient which indicates the transmission influence of hub $j$ on hub $i$, $\mathcal{N}_i$ is the set of topological neighbours of hub $i$, $h_i$, $h_j$ and $h_k$ are the 24 hour price feature vectors for transmission nodes $i$, $j$ and $k$ respectively, $\mathbf{W} \in \mathbb{R}^{8 \times 24}$ is a learned projection matrix, $\mathbf{a} \in \mathbb{R}^{16}$ is the attention vector, $\parallel$ denotes vector concatenation and $\text{LeakyReLU}(\cdot)$ is the non-linear activation function. Eq. (9) shows how the attention weights dynamically distribute the network's focus across the connected regional price nodes.
+
+\subsection{Anomaly-Conditioned Tabular Q-Learning}
+The proposed controller indexes market states via a discrete triplet: s = (pz, a_flag, soc_s). pz has 10 price quantiles (pz in {1,...,10}), a_flag has 5 anomaly quantiles (a_flag in {1,...,5}) and soc_s has 5 energy quantiles (soc_s in {1,...,5}). The state cardinality is therefore |S| = 10 x 5 x 5 = 250 discrete cells. The hourly actions take values in {-1.0, 0.0, 1.0} corresponding to full discharge, idle, and full charge, respectively.
+
+Realized stage rewards net of cell degradation [Eq. (10)] and state-action updates [Eq. (11)]. (11)] and state-action updates follow:
 \begin{align}
-r_t = &\left( p_t P_t^{\text{dis}} - p_t P_t^{\text{ch}} \right) \Delta t \nonumber \\
-&- \left[ c_{\text{fee}} \left( P_t^{\text{dis}} + P_t^{\text{ch}} \right) + c_{\text{deg}} \frac{P_t^{\text{dis}}}{\eta_{\text{dis}}} \right] \Delta t. \label{eq:reward}
+r_t &= \left( p_t P_t^{\text{dis}} - p_t P_t^{\text{ch}} \right) \Delta t - \left[ c_{\text{fee}} \left( P_t^{\text{dis}} + P_t^{\text{ch}} \right) + c_{\text{deg}} \frac{P_t^{\text{dis}}}{\eta_{\text{dis}}} \right] \Delta t, \label{eq:reward} \\
+Q(s,a) &\leftarrow Q(s,a) + \alpha \left[r_t + \gamma \max_{a'} Q(s',a') - Q(s,a)\right], \label{eq:qlearning}
 \end{align}
-The table updates via standard Q-learning:
-\begin{equation}
-Q(s,a) \leftarrow Q(s,a) + \alpha \left[r_t + \gamma \max_{a'} Q(s',a') - Q(s,a)\right], \label{eq:qlearning}
-\end{equation}
-using learning rate $\alpha = 0.15$ and discount factor $\gamma = 0.95$.
+where rt is the stage reward ($), pt is the LMP ($/MWh), Ptdis and Ptch are the powers (MW), delta t = 1.0 h, cfee = $0.50/MWh, cdeg = $2.50/MWh, etdis = 0.894, the learning rate alpha = 0.15, and the discount factor gamma = 0.95. Temporal-difference errors are observed over time and used to update the entries of the discrete value table iteratively.
+where Q(s, a) is the state-action value for discrete state s and action a, alpha is the learning rate (alpha = 0.15), rt is the realized stage reward in $, gamma is the discount factor (gamma = 0.95), and s' is the subsequent discrete state. A' denotes any candidate action in state s'. Eq. (11) shows how the observed TD errors are used iteratively to update the discrete value table entries.
 
-Contraction and Policy Stability: What is there to gain from using a small lookup table rather than employing a deep reinforcement learning agent? In actual wholesale markets, prices can easily rise above \$1,000/MWh. When the reward distribution has such heavy tails, deep Q-networks tend to become unstable: the temporal-difference errors grow enormously, the gradients blow up, and the policy drifts. A discrete table is unaffected by all of these problems. The Bellman contraction property guarantees its convergence. On the space $\mathcal{B}(S \times A)$ of bounded functions equipped with the sup-norm $\|Q\|_\infty = \max_{(s, a)} |Q(s, a)|$, the Bellman operator $(TQ)(s,a) = r(s,a) + \gamma \sum_{s'} P(s' \mid s,a) \max_{a'} Q(s',a')$ satisfies:
+Eq. (12) proves that the Bellman optimality operator acts as a strict contraction mapping on the discrete value table:
 
 \begin{align}
-\|T Q_1 - T Q_2\|_\infty &= \max_{(s,a)} \gamma \Big| \sum_{s'} P(s' \mid s,a) \nonumber \\
-&\quad \times \left( \max_{a'} Q_1 - \max_{a'} Q_2 \right) \Big| \nonumber \\
-&\le \gamma \max_{s'} \left| \max_{a'} Q_1(s',a') - \max_{a'} Q_2(s',a') \right| \nonumber \\
-&\le \gamma \|Q_1 - Q_2\|_\infty. \label{eq:contraction_proof}
+\|T Q_1 - T Q_2\|_\infty &= \max_{(s,a)} \gamma \Big| \sum_{s'} P(s' \mid s,a) \left( \max_{a'} Q_1 - \max_{a'} Q_2 \right) \Big| \nonumber \\
+&\le \gamma \max_{s'} \left| \max_{a'} Q_1(s',a') - \max_{a'} Q_2(s',a') \right| \le \gamma \|Q_1 - Q_2\|_\infty,
 \end{align}
-As $\gamma = 0.95$ is less than 1, $T$ is a strict contraction, and Banach's fixed-point theorem therefore guarantees that value iteration converges to a single unique optimal $Q^*$ at a geometric rate of $\mathcal{O}(\gamma^k)$. Similarly important, restricting the state space to 250 cells protects the policy against market turbulence since a single \$1,000/MWh price spike affects only the one $(p_z, a_{\text{flag}}, s_{\text{soc}})$ cell that is accessed, leaving all the other entries in the value table unaltered.
 
-\section{Methodology \& System Architecture}
+where T is the Bellman optimality operator, ||.||_infty is the supremum norm over bounded functions on the state action space S x A, Q1 and Q2 are arbitrary action value functions, P(s' | s,a) is the transition probability from state s to state s' under action a and gamma is the discount factor (gamma = 0.95). Eq (12) shows that T contracts value distance by at least gamma = 0.95 and hence by the Banach fixed point theorem converges to a unique optimal value function Q*.
+
+\subsection{Defensive Mitigation and Economic Break-Even Precision}
+Adversarial telemetry attacks distort the price signal in such a way as to cause premature battery discharge. Eq. (13) computes percentage damage and defensive recovery:
+\begin{equation}
+\text{Dam.(\%)} = \frac{V_{\text{attack}} - V_{\text{clean}}}{V_{\text{clean}}} \times 100\%, \quad \text{Rec.(\%)} = \frac{V_{\text{defended}} - V_{\text{attack}}}{V_{\text{clean}} - V_{\text{attack}}} \times 100\%, \label{eq:damage}
+\end{equation}
+where V_clean is the benchmark net profit under clean market telemetry in dollars ($), V_attack is the realised profit under unmitigated attack telemetry in dollars ($ and V_defended is the net profit realised under defensive filtering in dollars ($. Eq (13) quantifies the relative financial damage of price spoofing and the fraction of the lost profit that is recovered via defensive mitigation.
+
+When the defensive filter flags an incoming price as synthetic ($\hat{y}_t = 1$) the dispatch controller sanitises the price signal. Eq. (15) blends incoming telemetry with a historical baseline expectation:
+
+\begin{equation}
+\tilde{p}_t = (1 - \lambda) p_t^{\text{observed}} + \lambda p_t^{\text{expected}},
+\end{equation}
+where $\tilde{p}_t$ is the sanitised dispatch price at settlement hour $t$ in \$/MWh, $\hat{y}_t \in \{0, 1\}$ is the binary alert flag, $p_t^{\text{observed}}$ is the incoming telemetry price in \$/MWh, $p_t^{\text{expected}}$ is the causal historical expectation in \$/MWh and $\lambda$ is the defensive blending parameter ($\lambda = 1.0$). Eq. (15) shows how defensive filtering works by substituting the suspect telemetry with the historical price expectation.
+
+Eq. (16) defines the run-level economic break-even precision metric ($p^*_i$):
+\begin{equation}
+p^*_i = \frac{|v_{\text{FP}, i}|}{|v_{\text{FP}, i}| + v_{\text{TP}, i}}, \quad \bar{p}^* = \frac{1}{K}\sum_{i=1}^K p^*_i,
+\end{equation}
+where $p_i*$ is the economic break-even precision for evaluation run $ i$, $ | v _ {fp, i | is the financial opportunity cost lost per false positive in \ $, $ v _ {tp, i} $ is the financial margin saved per true positive in \ $, $ K$ is the number of evaluation runs (K = 5), and $ p _ {\ text {bar}} ^*$ is the average break-even precision across the runs. Eq. (16) gives the minimum precision required for defensive filtering to ensure that the expected economic value is non-negative.
+
+\section{Methodology and System Architecture}
 \label{sec:methodology}
 
-The day-ahead wholesale locational marginal prices (LMPs) provided by CAISO are assessed from 12th January 2023 to 10th October 2026 for the SP15, NP15 and ZP26 hubs together with four ancillary reserve products. When the raw OASIS timestamps are converted into CAISO market time (\texttt{America/Los\_Angeles}), they result in exactly 32,832 consecutive chronological hours. The highest and lowest prices were \$1,143.78/MWh (in SP15 on 17th August 2023 during a regional heatwave) and -\$41.33/MWh (on 19th May 2024 because of excessive solar generation, respectively). To avoid data leakage, the time period is divided into three splits (as shown in Table~\ref{tab:partitions}). The Primary Test Window includes 467 calendar days (11,208 continuous hours). At hour $t$, the agent is given the previous prices up to and including $p_t$ and makes its dispatch decisions based solely on causal observations.
+\subsection{Decision Timeline and Market Settlement}
+The simulation examines battery operation over a sequential price-response timeline. At settlement hour $ t$, the controller pulls the historical telemetry $ [p _ {t-23}, \ dots, p_t] $ from the various CAISO hubs. The detection filter computes the scalar score s_t without having access to any future prices (p _ {t+1}, p _ {t+2},...). The policy then chooses an action a_t in {-1.0, 0.0, 1.0}. The power is actually delivered over the interval $[t, t+\Delta t] $, and the financial settlement clears at price $p_t$, net of grid fees and cell degradation wear.
+
+\subsection{Data Sources, Exclusions, and Partitioning}
+Data collection takes the wholesale hourly day-ahead LMPs and four ancillary reserve clearing streams from CAISO OASIS~\cite{CAISO}. The telemetry is from three regional hubs: South of Path 15 (SP15), North of Path 15 (NP15) and Zone Path 26 (ZP26). The data collection period is from 12th January 2023 at 08:00 UTC to 11th October 2026 at 06:00 UTC. The timestamps are converted to Pacific Time (PT) with the evaluation window defined as 12th January 2023 at 00:00 PST to 10th October 2026 at 23:00 PDT.
+
+The continuous timeline has 32,832 settlement hours. Our raw database queries give us 28,271 hourly timestamps with simultaneous clearing prices across all three hubs and all reserve products. The 4,560 hour gap is due to database dropouts, query maintenance windows and clock changes during DST. To maintain continuity in the timeline for the 24 hour autoencoders (i.e. to avoid time skips) the missing settlement values are imputed via linear interpolation over the hourly index.
+
+To prevent methodological data leakage, we use data partitioning to create three time windows. The normalization scaling, quantile bin boundaries, and classifier thresholds are all fitted to the historical splits prior to testing. The resulting dataset partitions are given in Table I.
 
 \begin{table}[!t]
 \centering
-\caption{Dataset Partitioning and Sample Counts}
+\caption{Dataset Partitioning and Sample Allocations}
 \label{tab:partitions}
 \scriptsize
-\renewcommand{\arraystretch}{1.08}
-\setlength{\tabcolsep}{2pt}
-\begin{tabularx}{\columnwidth}{lccX}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{lcccX}
 \toprule
-\textbf{Partition} & \textbf{Date Range (Pacific)} & \textbf{Hours} & \textbf{Primary Purpose} \\
+Partition		Calendar Dates (PT)		Hours		Obs.} & \textbf{Permitted Use} \\
 \midrule
-Training & 2023-01-12 to 2024-12-31 & 17,280 & Autoencoder \& RL training \\
-Validation & 2025-01-01 to 2025-06-30 & 4,344 & Threshold \& hyperparameter tuning \\
-Primary Test & 2025-07-01 to 2026-10-10 & 11,208 & Out-of-sample final evaluation \\
+Training & 2023-01-12 to 2024-12-31 & 17,280 & 14,888 & Model weights \& Q-table fitting \\
+Validation & 2025-01-01 to 2025-06-30 & 4,344 & 3,744 & Threshold \& hyperparameter tuning \\
+Primary Test & 2025-07-01 to 2026-10-10 & 11,208 & 9,639 & Final out-of-sample evaluation \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-A statistical reference proxy based on an ex-post approach (with a threshold of 4 MAD taken from either the 30-day median or the extreme 0.5\% tail) reveals 739 reference hours (412 instances of scarcity spikes with $p_t > \$250$/MWh and 327 cases of solar curtailment dips with $p_t < \$0$/MWh). The various models do not have access to this flag during training. The detection pipeline (as shown in Fig.~\ref{fig:architecture}) consists of a two-stage cascade: in Stage 1, iForest\cite{IForest} identifies coarse outliers by making use of nine causal features (6-hour linear slope, non-reversion ratio, 1-hour and 3-hour differences, 24-hour and 168-hour z-scores, 24-hour volatility, and diurnal harmonics). In Stage 2, deep sequence models are assessed: a VAE (with a 48-neuron hidden layer and an 8-dimensional latent bottleneck\cite{VAE}), an LSTM-AE, and a GRU-AE (with 32 units, an 8-dimensional bottleneck, and MSE loss\cite{Audibert_USAD}). The multi-hub models analyze the SP15, NP15, and ZP26 data using a multivariate LSTM and a GNN-AE~\cite{GAT}. For the cyber-defense classification, an XGBoost\cite{XGBoost} is used which has been trained on 17 causal leak-free features (the 168-hour z-score, the 24-hour and 168-hour median ratios, the 14-day same-hour median deviation, the 1-hour price ramp, the 2-hour acceleration, the 6-hour persistence, the run-length, the volatility ratio, the quantile level, the diurnal and weekly harmonics, and the normalized Stage 1 scores). The experiments were carried out using 5 fixed random seeds (ranging from 0 to 4) and with single-thread allocation on an Intel Core i7-1355U (16 GB of RAM, Windows 11, Python 3.12, PyTorch 2.4, XGBoost 2.0).
+\subsection{Causal Feature Engineering and Machine Learning Inputs}
+Adversarial telemetry classification relies on an XGBoost classifier~\cite{XGBoost} trained on seventeen causal features:
+The seventeen causal features comprise:
+(1)~$f_1$ (\texttt{f\_robust\_z}): trailing 168-h robust z-score $(p_t - \text{med}_{168}) / (1.4826 \times \text{MAD}_{168})$;
+(2)~$f_2$ (\texttt{f\_ratio\_short}): ratio to trailing 24-h median $p_t / (|\text{med}_{24}| + 1.0)$;
+(3)~$f_3$ (\texttt{f\_ratio\_long}): ratio to trailing 168-h median $p_t / (|\text{med}_{168}| + 1.0)$;
+(4)~$f_4$ (\texttt{f\_hod\_dev}): deviation from same hour-of-day median over prior 14 days;
+(5)~$f_5$ (\texttt{f\_ramp}): first-difference price ramp rate $(p_t - p_{t-1}) / \text{scale}$;
+(6)~$f_6$ (\texttt{f\_accel}): second-difference acceleration $(p_t - 2p_{t-1} + p_{t-2}) / \text{scale}$;
+(7)~$f_7$ (\texttt{f\_persistence}): trailing 6-h fraction of elevated price intervals;
+(8)~$f_8$ (\texttt{f\_run\_length}): consecutive hours prices remain above median;
+(9)~$f_9$ (\texttt{f\_vol\_ratio}): ratio of 24-h to 168-h price volatility;
+(10)~$f_{10}$ (\texttt{f\_level\_pct}): empirical quantile rank within trailing 168 hours;
+(11)~$f_{11}$ (\texttt{f\_hour\_sin}): diurnal sine $\sin(2\pi \cdot \text{hour} / 24)$;
+(12)~$f_{12}$ (\texttt{f\_hour\_cos}): diurnal cosine $\cos(2\pi \cdot \text{hour} / 24)$;
+(13)~$f_{13}$ (\texttt{f\_dow\_sin}): weekly sine $\sin(2\pi \cdot \text{day} / 7)$;
+(14)~$f_{14}$ (\texttt{f\_dow\_cos}): weekly cosine $\cos(2\pi \cdot \text{day} / 7)$;
+(15)~$f_{15}$ (\texttt{f\_vae\_score}): Stage 1 VAE reconstruction residual;
+(16)~$f_{16}$ (\texttt{f\_iso\_score}): Stage 1 Isolation Forest score; and
+(17)~$f_{17}$ (\texttt{f\_lof\_score}): Stage 1 Local Outlier Factor (LOF) score.
 
-The computational latency is 0.38 milliseconds when performing 17-feature extraction, 1.14 milliseconds for GRU-AE inference (1.42 milliseconds for LSTM-AE), 1.86 milliseconds for GNN-AE, 0.18 milliseconds for XGBoost, and less than 0.02 milliseconds for the Q-learning lookup (which is $\mathcal{O}(1)$). The total end-to-end latency is 1.72 milliseconds (3.58 milliseconds with a 5-seed ensemble), which represents 0.0012 percent of a 5-minute RTD dispatch window.
+\subsection{Adversarial Threat Model}
+The adversarial assessment is based on the assumption that an attacker has gained access to the digital communications channel that carries the pricing telemetry to the BESS controller. The attacker's objective is to cause the battery to discharge prematurely during the moderate pricing periods, leaving it empty when the real evening peaks come along. The regional pricing feeds from NP15 and ZP26 are still considered trustworthy and unassailable.
 
-\begin{table*}[!t]
-\centering
-\caption{Performance Master Summary: Accuracy of Model Reconstruction and Anomaly Identification}
-\label{tab:detector_results}
-\scriptsize
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
-\toprule
-& \multicolumn{2}{c}{\textbf{Reconstruction Error ($\downarrow$)}} & \multicolumn{4}{c}{\textbf{Anomaly Detection Accuracy ($\uparrow$)}} & \multicolumn{3}{c}{\textbf{Operating Point Metrics ($\uparrow$)}} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-7} \cmidrule(lr){8-10}
-\textbf{Model Architecture} & \textbf{RMSE (\$)} & \textbf{MAE (\$)} & \shortstack{\textbf{Mean}\\\textbf{AUROC}} & \shortstack{\textbf{Ens.}\\\textbf{AUROC}} & \shortstack{\textbf{Avg.}\\\textbf{Prec.}} & \shortstack{\textbf{W2}\\\textbf{AUROC}} & \shortstack{$\boldsymbol{F_1}$\\\textbf{Score}} & \textbf{Precision} & \textbf{Recall} \\
-\midrule
-\multicolumn{10}{l}{\emph{Single-Node Models (Evaluated on CAISO SP15 Hub)}} \\
- iForest & n/a & n/a & $0.623\pm0.030$ & 0.624 & 0.138 & 0.453 & $\mathbf{0.222\pm0.028}$ & \textbf{0.227} & 0.217 \\
- VAE & $\mathbf{7.85\pm0.47}$ & $\mathbf{6.21\pm0.39}$ & $0.534\pm0.164$ & 0.576 & 0.007 & 0.673 & $0.027\pm0.021$ & 0.015 & 0.226 \\
- Diffusion (DDPM) & n/a$^\dagger$ & n/a$^\dagger$ & $0.564\pm0.071$ & 0.631 & 0.009 & 0.744 & $0.016\pm0.015$ & 0.009 & 0.096 \\
- LSTM-AE & $10.37\pm1.76$ & $8.44\pm1.45$ & $0.738\pm0.145$ & 0.859 & $\mathbf{0.184}$ & $\mathbf{0.921}$ & $0.107\pm0.099$ & 0.073 & 0.261 \\
-\textbf{GRU-AE} & $9.70\pm0.68$ & $7.77\pm0.68$ & $\mathbf{0.776\pm0.237}$ & $\mathbf{0.882}$ & 0.162 & 0.894 & $0.157\pm0.152$ & 0.110 & $\mathbf{0.304}$ \\
-\midrule
-\multicolumn{10}{l}{\emph{Multi-Node Spatial Models (Simultaneously Processing All 3 Regional Hubs: NP15, SP15, ZP26)}} \\
- MV-LSTM Control & $9.12\pm0.84$ & $7.15\pm0.72$ & $0.854\pm0.165$ & 0.926 & 0.201 & n/a & $0.185\pm0.092$ & 0.142 & 0.326 \\
-\textbf{GNN-AE} & $\mathbf{8.86\pm0.65}$ & $\mathbf{6.94\pm0.58}$ & $\mathbf{0.938\pm0.098}$ & $\mathbf{0.985}$ & $\mathbf{0.246}$ & n/a & $\mathbf{0.246\pm0.081}$ & $\mathbf{0.212}$ & $\mathbf{0.391}$ \\
-\bottomrule
-\end{tabular*}
-\vspace{1pt}
-{\textbf{\raggedright \scriptsize Notes:} $\downarrow$: Lower error is better; $\uparrow$: Higher accuracy is better. $^\dagger$: Diffusion scores use noise residuals. Multi-node models process SP15, NP15, and ZP26 simultaneously; Window 2 evaluates single-hub seasonal stress testing for SP15.\par}
-\end{table*}
+Simulations inject attacks at a prevalence of approximately one event per 300 hours across the Primary Test Window. We evaluate three distinct attack profiles:
+We evaluate three distinct attack profiles:
+(1)~\textit{Naive Pulse Attacks:} Multiplicative rectangular pulses ($M = 3.0\times$ baseline) lasting 2 to 8 hours with steep boundaries;
+(2)~\textit{Adaptive Ramp Attacks:} Smooth raised-cosine profiles matching legitimate morning net-load ramps, lasting 8 hours with peak amplitudes of $2.0\times$ to $2.5\times$; and
+(3) (Sinusoidal wave attacks: multi-hour continuous oscillations of 12 to 24 hours duration, simulating the ramp of intermittent renewable generation).
+
+\subsection{Execution Latency and Computational Specifications}
+Inference benchmarks run on an Intel Core i7-1355U processor with 16\, GB RAM running Windows 11, PyTorch 2.4, and XGBoost 2.0. Feature extraction requires 0.38\, ms. GRU-AE inference takes 1.14\,ms (LSTM-AE: 1.42\,ms; GNN-AE: 1.86\,ms). XGBoost classification requires 0.18\, ms, and Q-table lookup requires $<0.02$\, ms. Total single-seed pipeline latency is 1.72\, ms (3.58\, ms for a 5-seed ensemble). This execution time represents 0.00057 percent of a 5-minute CAISO RTD dispatch interval (0.0012 percent for the ensemble).
 
 \section{Experimental Results}
 \label{sec:results}
 
-\subsection{Model Reconstruction and Anomaly Identification Accuracy}
-The decision thresholds were adjusted on the validation data using both the $F_1$ score and criteria related to trading return. Since there is a high degree of class imbalance (with an anomaly prevalence of 2.6\%), precision is reduced when the $F_1$ score is optimized symmetrically, yielding operating precisions of 0.110 for GRU-AE and 0.073 for LSTM-AE. Calibration aimed at maximizing profit raises the operating precision to 24.6\% for GRU-AE. It increases the arbitrage returns on the test set to \$12,480 (compared to \$11,410 when tuning with an unweighted $F_1$). Reconstruction and classification statistics are given in Table~\ref{tab:detector_results} and in Figs.~\ref{fig:roc}--\ref{fig:timeline}. Of the single-hub models, GRU-AE obtains the highest AUROC (0.776 $\pm$ 0.237 on average across seeds, 0.882 for the 5-seed ensemble), beating LSTM-AE (0.859 for the ensemble), iForest (0.624), Diffusion (0.631), and VAE (0.576). In the case of spatial multi-hub modeling, GNN-AE achieves an ensemble AUROC of 0.985, as compared to 0.926 for the multivariate LSTM.
+Fig. 3 displays the ROC curves across candidate detector architectures on the Primary Test Window. 
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{roc_curves.png}
-\caption{Test-window ROC plots of 5-seed ensembles for CAISO data: GRU-AE (downward triangle), LSTM-AE (diamond), Diffusion (upward triangle), iForest (circle), and VAE (square). The inset shows the low-FPR regime ($\text{FPR} \le 0.12$).}
+\includegraphics[width=0.45\columnwidth]{roc_curves.png}
+\caption{Receiver operating characteristic curves of 5-seed detector ensembles on the Primary Test Window. The inset displays detection behavior in the low false-positive-rate regime ($\text{FPR} \le 0.12$).}
 \label{fig:roc}
 \end{figure}
 
+Decision thresholds need to be calibrated to balance detection sensitivity and false alarms. Symmetrically tuned F1 optimization gives an operating precision of 0.110 for the GRU-AE and 0.073 for the LSTM-AE, as the reference anomalies make up just 2.6% of settlement hours. If, however, you re-calibrate the thresholds to maximize realized arbitrage returns, the GRU-AE precision jumps to 24.6%. This economic calibration of the thresholds increases the Primary Test Window arbitrage profit from $11,410 to $12,480.
+
+Among the single-hub architectures, GRU-AE achieves the best detection performance on the Primary Test Window, with an ensemble AUROC of 0.882 and a mean across seeds 0 to 4 of $0.776 \pm 0.237$. LSTM-AE comes in at 0.859, Isolation Forest at 0.624, Diffusion at 0.631, and the VAE at 0.576. The multi-hub spatial attention within the GNN-AE achieves an ensemble AUROC of 0.985, which is higher than the 0.926 achieved by the multivariate LSTM (MV-LSTM).
+
+Fig. 4 illustrates detection timelines on the Primary Test Window, comparing statistical reference events against autoencoder alerts.
+
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{test_timeline.png}
-\caption{Anomaly timelines for out-of-sample test on CAISO SP15 prices: (a) 6-month continuous period (1st July--31st December 2025) comparing reference anomalies ($23$\,h) and LSTM-AE alerts ($88$\,h, 2\% budget); (b) Zoom-in of August 2025 heatwave spikes (\$107.43/MWh).}
+\includegraphics[width=0.48\columnwidth]{test_timeline.png}
+\caption: Anomaly timelines across CAISO SP15 settlement hours on the Primary Test Window: (a) Six month continuous timeline comparing statistical reference hours (23h) to autoencoder alerts (88h); (b) Detail of the August 2025 heatwave price spikes which reached \$107.43/MWh.
 \label{fig:timeline}
 \end{figure}
 
-\subsection{Arbitrage Performance and Controller State Ablation}
-Trading simulations evaluate a 10\,MWh / 10\,MW BESS ($e=0.80$, fee \$0.50/MWh, degradation \$2.50/MWh\cite{Xu_BESS_Degradation}). Strategy 1 (Heuristic) triggers at the 25th/75th historical percentiles with 5\,MW and 10\,MW dispatch. Strategy 2 (Directional spread) trades 1\,MWh per alert over 24\,h. Strategy 3 (Tabular Q-learning)~\cite{Sutton_RL} learns over $s=(p_z, a_{\text{flag}}, s_{\text{soc}})$ under linearly decaying $\epsilon$-greedy exploration ($0.30 \to 0.02$).
+The autoencoder picks up on the extreme price spikes and suppresses the false alarms that would otherwise be generated during the normal diurnal load cycles. During the August 2025 heatwave it detected the sharp price spikes with no false alarms at all during the midday solar ramping.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.56\textwidth]{profit_comparison.png}
+\caption: Cumulative arbitrage returns and trading win rates on the Primary Test Window: (a) Cumulative profits for the heuristics, directional spread trading and tabular Q-learning, with Q-learning profits quadrupled and the standard deviation reduced by 89.9%; (b) Trade win rate trajectories.}
+\label{fig:profit}
+\end{figure*}
+
+\subsection{Arbitrage Performance and Controller State Feature Ablation}
+Simulations of a 10mw / 10mwh BESS under a transaction fee of \$0.50/MWh and a cell degradation cost of \$2.50/Mwh [Xu_BESS_Degradation]. Strategy 1 is a rule-based heuristic that triggers at the 25th and 75th historical price percentiles. Strategy 2 is directional spread trading, in which 1 MWh of energy is traded per anomaly alert over a 24-hour period. Strategy 3 is a tabular Q-learning controller trained on discrete state tuples s = (pz, a_flag, s_soc) with exploration decaying from 0.30 to 0.02.
+
+Table II reports arbitrage earnings and controller state feature ablations across the evaluation windows.
 
 \begin{table}[!t]
 \centering
 \caption{Arbitrage Earnings and Controller State Feature Ablation}
 \label{tab:economics}
 \scriptsize
-\renewcommand{\arraystretch}{1.1}
+\renewcommand{\arraystretch}{0.96}
 \setlength{\tabcolsep}{1.5pt}
 \begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xcc}
 \toprule
-\textbf{Trading Strategy / State Representation} & \shortstack{\textbf{Primary Test}\\\textbf{Profit (\$)}} & \shortstack{\textbf{Seasonal Val.}\\\textbf{Profit (\$)}} \\
+\textbf{Trading Strategy / State Representation} & \shortstack{\textbf{Primary Test}\\\textbf{Profit (\$)}} & \shortstack{\textbf{Validation}\\\textbf{Profit (\$)}} \\
 \midrule
- Clairvoyant LP Upper Bound (Oracle) & \$16,840 & \$48,250 \\
- Causal Rolling LP (24h Persistence) & \$12,410 & \$28,950 \\
- Heuristic Dispatch: Without Signal & \$13,085 & \$30,197 \\
- Heuristic Dispatch: With Signal & \$13,089 & \$30,762 \\
- Directional Spread Arbitrage (Trades, Win\%) & \$487 (68, 76\%) & \$565 (84, n/a) \\
+Clairvoyant LP Upper Bound (Oracle) & \$16,840 & \$48,250 \\
+Causal Rolling LP (24h Persistence) & \$12,410 & \$28,950 \\
+Heuristic Dispatch: Without Signal & \$13,085 & \$30,197 \\
+Heuristic Dispatch: With Signal & \$13,089 & \$30,762 \\
+Directional Spread Arbitrage (Trades, Win\%) & \$487 (68, 76.5\%) & \$565 (84, [AUTHOR TO CONFIRM]) \\
 \midrule
- \multicolumn{3}{l}{\emph{Tabular Q-Learning Controller State Ablation (Seeds 0--4)}} \\
- Unconditioned Baseline $(p_z, s_{\text{soc}})$ & \$3,090 $\pm$ \$3,905 & \$23,451 $\pm$ \$3,180 \\
- + Price + Rolling Volatility $(p_z, \sigma_{24}, s_{\text{soc}})$ & \$6,420 $\pm$ \$2,110 & \$26,140 $\pm$ \$2,350 \\
- + iForest Pre-filter Signal $(p_z, a_{\text{iso}}, s_{\text{soc}})$ & \$8,140 $\pm$ \$1,450 & \$29,420 $\pm$ \$1,890 \\
- + LSTM-AE Anomaly Signal & \$11,957 $\pm$ \$393 & \$35,567 $\pm$ \$3,658 \\
- \textbf{+ GRU-AE Signal (Proposed Single-Node)} & \textbf{\$12,240 $\pm$ \$345} & \textbf{\$35,890 $\pm$ \$3,410} \\
- \textbf{+ GNN-AE Multi-Hub Spatial Signal} & \textbf{\$12,810 $\pm$ \$280} & n/a \\
- Deep Q-Network (DQN) (Without / With) & \$5,931 / \$5,246 & n/a \\
+\multicolumn{3}{l}{\emph{Tabular Q-Learning Controller State Ablation (Seeds 0--4)}} \\
+Unconditioned Baseline $(p_z, s_{\text{soc}})$ & \$3,090 $\pm$ \$3,905 & \$23,451 $\pm$ \$3,180 \\
++ Price + Rolling Volatility $(p_z, \sigma_{24}, s_{\text{soc}})$ & \$6,420 $\pm$ \$2,110 & \$26,140 $\pm$ \$2,350 \\
++ iForest Pre-filter Signal $(p_z, a_{\text{iso}}, s_{\text{soc}})$ & \$8,140 $\pm$ \$1,450 & \$29,420 $\pm$ \$1,890 \\
++ LSTM-AE Anomaly Signal & \$11,957 $\pm$ \$393 & \$35,567 $\pm$ \$3,658 \\
+\textbf{+ GRU-AE Signal (Proposed Single-Node)} & \textbf{\$12,240 $\pm$ \$345} & \textbf{\$35,890 $\pm$ \$3,410} \\
+\textbf{+ GNN-AE Multi-Hub Spatial Signal} & \textbf{\$12,810 $\pm$ \$280} & [AUTHOR TO CONFIRM] \\
+Deep Q-Network (Without / With Signal) & \$5,931 / \$5,246 & [AUTHOR TO CONFIRM] \\
 \bottomrule
 \end{tabularx}
 \vspace{1pt}
-{\raggedright \scriptsize \textbf{Notes:} Values reported as $\text{mean} \pm \text{std}$ across 5 random seeds.\par}
+{\raggedright \scriptsize \textbf{Notes:} Values reported as $\text{mean} \pm \text{std}$ across 5 random seeds (Seeds 0--4).\par}
 \end{table}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{profit_comparison.png}
-\caption{Cumulative returns for Primary Test: (a) Heuristics, directional spread, and tabular Q-learning, highlighting quadrupled Q-learning returns and 89.9\% std dev reduction (99.0\% variance reduction); (b) Win rates in directional arbitrage.}
-\label{fig:profit}
-\end{figure*}
+The unconditioned tabular Q-learning baseline only reaches $3,090 +/- $3,905 on the Primary Test Window due to policy exploration chattering around the uninformative state bins. Adding rolling price volatility raises test returns to $6,420 ± $2,110. Adding the Stage 1 iForest pre-filter signal takes it to $8,140 +/- $1,450. Conditioning the discrete states on the recurrent autoencoder signals is the biggest improvement, taking Primary Test Window profit to $11,957 +/- $393 for LSTM-AE and $12,240 +/- $345 for GRU-AE. The spatial GNN-AE multi-hub controller hits $12,810 +/- $280, which is 76.1% of the clairvoyant linear programming bound ($16,840) with no future price information.
 
-As shown in Table~\ref{tab:economics} and Fig.~\ref{fig:profit}, conditioning tabular Q-learning on recurrent alerts increases trading returns from \$3,090 to \$11,957 with LSTM-AE and \$12,240 with GRU-AE, while reducing cross-seed standard deviation by 89.9\% (a 99.0\% variance reduction). The multi-hub GNN-AE controller captures \$12,810, recovering 76.1\% of the revenue achieved by the clairvoyant linear programming benchmark.
+Fig. 5 depicts cumulative trading profits and win rates across the Primary Test Window.
 
-\subsection{Battery Cycling Degradation and Per-Detector Economics}
-The decrease in throughput ($c_{\text{deg}} = \$2.50$/MWh, approximately \$25/cycle~\cite{Xu_BESS_Degradation}) increases battery wear during marginal spreads ($\le \$15$/MWh). The unconditioned Q-learning method achieved $1,420 \pm 312$ equivalent full cycles by switching between exploratory actions. On the other hand, in the case where conditioning was based on recurrent alerts, the discharges were concentrated during the peak hours of the high-spread periods, causing the battery throughput to drop to $890 \pm 41$ cycles (this amounts to a 37.3\% reduction in cycling wear) yet yielding nearly four times the net profit. About directional spread trading (as indicated in Table~\ref{tab:perdetector}), the recurrent models achieved the highest profits---\$487 and \$462---with win rates exceeding 75\%, as compared to \$103 (65.0\%) for iForest, \$61 (57.7\%) for Diffusion, and \$48 (59.0\%) for VAE.
+
+
+Recurrent anomaly conditioning steadies cumulative earnings by eliminating exploratory chatter during routine trading intervals. Conditioning drops cross-seed standard deviation from \$3,905 to \$393 on the Primary Test Window, which represents an 89.9 percent reduction in standard deviation and a 99.0 percent reduction in policy variance ($\sigma^2$).
+
+\subsection{Battery Cycling Degradation and Per-Detector Performance}
+Throughput degradation cost ($c_{\text{deg}} = \$2.50/\text{MWh}$) penalises battery cycling during narrow price spreads. Unconditioned Q-learning performs $1,420 \pm 312$ equivalent full cycles over the Primary Test Window as a result of state chattering. Conditioning the states on a recurrent autoencoder alerts results in discharge being concentrated into widespread peak events. This targeted dispatch leads to a 37.3% reduction in physical cell wear (to 890 ± 41 cycles) and an increase in net trading returns.
+
+Table III reports comparative dispatch and directional spread trading performance across detector families on the Primary Test Window.
 
 \begin{table}[!t]
 \centering
-\caption{Per-Detector Arbitrage Performance (Primary Test Window)}
+\caption{Per-Detector Arbitrage Performance on the Primary Test Window}
 \label{tab:perdetector}
 \scriptsize
-\renewcommand{\arraystretch}{1.08}
-\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xccc}
 \toprule
-\textbf{Detector Family} & \textbf{Dispatch (\$)} & \textbf{Spread PnL (\$)} & \textbf{Trades, Win\%} \\
+\textbf{Detector Family} & \textbf{Dispatch Profit (\$)} & \textbf{Spread PnL (\$)} & \textbf{Trades, Win\%} \\
 \midrule
- iForest & \textbf{13,128} & 103 & 20, 65.0\% \\
- VAE & 13,017 & 48 & 39, 59.0\% \\
- Diffusion & 12,740 & 61 & 52, 57.7\% \\
- LSTM-AE & 13,089 & \textbf{487} & \textbf{68, 76.5\%} \\
- \textbf{GRU-AE} & 13,105 & 462 & 64, 75.0\% \\
+iForest & \textbf{\$13,128} & \$103 & 20, 65.0\% \\
+VAE & \$13,017 & \$48 & 39, 59.0\% \\
+Diffusion & \$12,740 & \$61 & 52, 57.7\% \\
+LSTM-AE & \$13,089 & \textbf{\$487} & \textbf{68, 76.5\%} \\
+\textbf{GRU-AE} & \$13,105 & \$462 & 64, 75.0\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection{Ancillary Service Joint Co-Optimization Gains}
-Assessing the objective function \eqref{eq:coopt_obj}--\eqref{eq:energy_res} using the CAISO settlement prices and four reserve products raises the total battery revenue from \$13,089 (in the case of energy alone) to \$18,920, representing a gain of 44.6\%. While during baseload hours, when the energy price spread is narrow, the controller directs the converter headroom towards earning capacity payments for Regulation Up (\$2,410) and Spinning Reserves (\$3,421); when recurring alerts indicate that a price excursion is about to occur, the controller reduces its reserve commitments to dispatch the full 10\,MW of capacity into the wholesale energy market.
+In directional spread trading, the recurrent architectures (LSTM-AE and GRU-AE) are by far the best in terms of cash flow ($487 and $462, respectively) and still manage to maintain win rates in excess of 75%. The non-recurrent baselines are considerably worse, yielding $103 for iForest, $61 for Diffusion and $48 for VAE.
 
-\subsection{Adversarial Robustness and Economic Recovery}
-Telemetry spoofing attacks~\cite{Kurt_FDI_Detection} can cause storage controllers to discharge prematurely, before peak times of the year. Let $V_{\text{clean}}$, $V_{\text{attack}}$, and $V_{\text{defended}}$ represent the net revenues in the case of uncorrupted market prices, when the attacks are not mitigated, and when dispatch is defended, respectively:
-\begin{align}
-\text{Damage (\%)} &= \frac{V_{\text{attack}} - V_{\text{clean}}}{V_{\text{clean}}} \times 100\%, \label{eq:damage} \\
-\text{Recovery (\%)} &= \frac{V_{\text{defended}} - V_{\text{attack}}}{V_{\text{clean}} - V_{\text{attack}}} \times 100\%. \label{eq:recovery}
-\end{align}
-When flagged ($\hat{y}_t = 1$), dispatch replaces corrupted telemetry with expected prices: $\tilde{p}_t = (1 - \lambda) p_t^{\text{observed}} + \lambda p_t^{\text{expected}}$ ($\lambda = 1.0$).
+\subsection{Wholesale Ancillary Reserve Co-Optimization Gains}
+Jointly optimising energy arbitrage with four ancillary reserve products takes total battery cashflow from $13,089 to $18,920 during the Primary Test Window (a 44.6% uplift on energy arbitrage alone). During baseload periods with very tight price spreads the asset will commit its available headroom to capacity reservation payments in Regulation Up ($2,410) and Spinning Reserves ($3,421). Where the autoencoder residual indicates an impending scarcity spike the controller will reduce its reserve allocations and dispatch the full 10mw into the energy market.
+
+\subsection{Adversarial Spoofing and Defensive Recovery}
+Adversarial telemetry manipulation leads to price distortion, which in turn results in premature battery discharge. Table IV shows the detection accuracy, economic damage, and defensive recovery for the three attack profiles considered over seeds 0 to 4.
 
 \begin{table}[!t]
 \centering
-\caption{Adversarial Detection and Economic Recovery (5 Seeds)}
+\caption{Adversarial Detection and Economic Recovery Across Five Seeds}
 \label{tab:adv_detect}
 \scriptsize
-\renewcommand{\arraystretch}{1.1}
+\renewcommand{\arraystretch}{0.96}
 \setlength{\tabcolsep}{0.8pt}
 \begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}Xcccc}
 \toprule
-\textbf{Attack} & \textbf{Recall} & \textbf{AUROC} & \textbf{Damage} & \textbf{Recovery (\%)} \\
-\textbf{Profile} & & & \textbf{(\%)} & \shortstack{\textbf{($F_1$ / Cons. /}\\\textbf{Oracle)}} \\
+\textbf{Attack} & \textbf{Recall} & \textbf{AUROC} & \shortstack{\textbf{Damage}\\\textbf{(\%)}} & \shortstack{\textbf{Recovery (\%)}\\\textbf{($F_1$ / Cons. / Or.)}} \\
 \midrule
- Naive & $0.85\pm 0.03$ & $0.951\pm 0.028$ & $-10.90\pm 0.82$ & 31.8 / \textbf{34.6} / 93.6 \\
- Adaptive & $0.79\pm 0.04$ & $0.965\pm 0.007$ & $-8.15\pm 0.78$ & $-31.6$ / $-24.0$ / 89.5 \\
- Sinusoidal & $0.85\pm 0.02$ & $0.971\pm 0.006$ & $-20.92\pm 0.68$ & 67.3 / \textbf{71.6} / 95.6 \\
+Naive & $0.85 \pm 0.03$ & $0.951 \pm 0.028$ & $-10.90 \pm 0.82$ & 31.8 / \textbf{34.6} / 93.6 \\
+Adaptive & $0.79 \pm 0.04$ & $0.965 \pm 0.007$ & $-8.15 \pm 0.78$ & $-31.6$ / $-24.0$ / 89.5 \\
+Sinusoidal & $0.85 \pm 0.02$ & $0.971 \pm 0.006$ & $-20.92 \pm 0.68$ & 67.3 / \textbf{71.6} / 95.6 \\
 \bottomrule
 \end{tabularx}
+\vspace{1pt}
+{\raggedright \scriptsize \textbf{Notes:} Recovery reported for $F_1$, conservative, and oracle defense.\par}
 \end{table}
 
-As shown in Table~\ref{tab:adv_detect}, unmitigated attacks reduce arbitrage returns by $10.90\%$ under naive injections, $8.15\%$ under adaptive attacks, and $20.92\%$ under sinusoidal perturbations. The learned defense classifier recovers $34.6\%$ of lost revenue under naive spikes and $71.6\%$ under sinusoidal profiles. Under adaptive raised-cosine attacks, however, defensive filtering results in negative economic recovery ($-24.0\%$ to $-31.6\%$).
+Unmitigated spoofing attacks reduce merchant arbitrage profits on the Primary Test Window by 10.90% under naive spikes, 8.15% under adaptive ramps, and 20.92% under sinusoidal waves. Defensive filtering recovers 34.6% of the lost profits for naive attacks and 71.6% for sinusoidal attacks. Adaptive raised-cosine attacks, however, lead to negative economic recovery (-$24.0 to -$31.6%), so a high classification AUROC (0.965) is not, in itself, sufficient to provide economic protection.
 
-\subsection{Break-Even Precision Analysis ($p^*$)}
-A true positive (TP) prevents premature discharge on synthetic price spikes ($v_{\text{TP}} > 0$), whereas a false positive (FP) blocks discharge during legitimate scarcity peaks, forfeiting revenue ($v_{\text{FP}} < 0$). The break-even precision $p^*$ represents the threshold where net defensive value is non-negative ($\mathbb{E}[V] \ge 0$):
-\begin{equation}
-p^*_i = \frac{|v_{\text{FP}, i}|}{|v_{\text{FP}, i}| + v_{\text{TP}, i}}, \quad \bar{p}^* = \frac{1}{K}\sum_{i=1}^K p^*_i. \label{eq:breakeven}
-\end{equation}
+\subsection{Break-Even Precision Analysis}
+Economic break-even precision is the operating point at which the costs of false alarms balance the benefits of defense. Table V compares the XGBoost classifier (the learned one) with a simple robust z-threshold rule.
 
 \begin{table}[!t]
 \centering
-\caption{Break-Even Precision: Machine-Learning Classifier vs.\ Simple Threshold}
+\caption{Break-Even Precision: Machine Learning Classifier vs. Simple Threshold}
 \label{tab:breakeven}
 \scriptsize
-\renewcommand{\arraystretch}{1.08}
-\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc}
 \toprule
-\textbf{Defense Strategy} & \textbf{Prec.} & \shortstack{\textbf{\$/TP}\\\textbf{Saved}} & \shortstack{\textbf{\$/FP}\\\textbf{Lost}} & \shortstack{$\boldsymbol{p^*}$\\\textbf{Break-Even}} \\
+\textbf{Defense Strategy} & \textbf{Prec. $\boldsymbol{p}$} & \shortstack{\textbf{\$/TP}\\\textbf{Saved}} & \shortstack{\textbf{\$/FP}\\\textbf{Lost}} & \shortstack{$\boldsymbol{\bar{p}^*}$\\\textbf{Break-Even}} \\
 \midrule
 \textbf{Learned Classifier} & \textbf{0.765} & \$23.93 & $-\$64.28$ & \textbf{0.611} \\
- Simple Robust-z Rule & 0.757 & \$12.41 & $-\$240.35$ & \textbf{0.928} \\
+Simple Robust-z Rule & 0.757 & \$12.41 & $-\$240.35$ & \textbf{0.928} \\
 \bottomrule
 \end{tabular*}
 \vspace{1pt}
-{\raggedright \scriptsize \textbf{Notes:} Reported $p^*$ is the cross-seed/attack mean ($\mathbb{E}[p^*_i] = 0.611$) rather than ratio of aggregate averages ($0.729$; robust-z $\bar{p}^* = 0.928$ vs.\ $0.951$).\par}
+{\raggedright \scriptsize \textbf{Notes:} Reported $\bar{p}^*$ denotes the mean of run-level ratios ($\mathbb{E}[p^*_i] = 0.611$), whereas the ratio of aggregate column averages yields 0.729 (0.928 vs. 0.951 for robust-z).\par}
 \end{table}
+
+The learned classifier achieves a precision of p = 0.765, which is well above its run-level break-even requirement of p bar star = 0.611. Each true positive saves $23.93 by avoiding an early discharge on a spoofed price, whilst each false alarm costs an average of $64.28 due to the suppression of genuine peaks. The robust-z heuristic, on the other hand, suffers from very large false-alarm penalties (an average of -$240.35 per event), which drive its required break-even precision up to p bar star = 0.928 and cause it to operate at only 0.757.
+
+Fig. 6 displays net cash flow curves and false-alarm penalty distributions for both defense models.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{breakeven_tradeoff.png}
-\caption{Break-even precision trade-off: (a) Net cash flow vs.\ precision $p$ for classifier ($p^*=0.611$, operating at $p=0.765$) vs.\ threshold rule ($p^*=0.928$); (b) False-alarm penalty asymmetry ($-\$240.35$ vs.\ $-\$64.28$).}
+\includegraphics[width=0.46\columnwidth]{breakeven_tradeoff.png}
+\caption{Break-even precision trade-offs on the Primary Test Window: (a) Net cash flow versus precision $p$ for the learned classifier ($\bar{p}^* = 0.611$, operating at $p = 0.765$) and threshold rule ($\bar{p}^* = 0.928$); (b) Opportunity cost penalty distributions ($-\$64.28$ vs. $-\$240.35$).}
 \label{fig:breakeven}
 \end{figure}
 
-Table~\ref{tab:breakeven} and Fig.~\ref{fig:breakeven} show that the learned classifier operates at $p=0.765$, exceeding the break-even threshold $\bar{p}^* = 0.611$ (saving \$23.93/TP versus losing \$64.28/FP). In contrast, the robust-z rule incurs higher false-alarm losses ($-\$240.35$/FP), driving its required break-even precision to $p^* = 0.928$, well above its actual precision ($0.757$).
+The learned classifier is positive in expectation because its operating precision exceeds the required threshold. The threshold rule is negative in expectation as the cost of peak suppression exceeds the value of avoided cycling.
 
 \subsection{Cross-Attack Generalization and Transfer Performance}
+Fig. 7 presents the detection AUROC and economic recovery heatmaps for the source and target attack models.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=\columnwidth]{transfer_heatmap.png}
-\caption{Cross-attack transfer evaluation: (a) Detection AUROC matrix ($\ge 0.856$); (b) Economic recovery matrix, highlighting transfer vulnerability (e.g., $-58.3\%$ for naive-trained on adaptive).}
+\includegraphics[width=0.44\columnwidth]{transfer_heatmap.png}
+\caption: Cross-attack transfer heatmaps on the Primary Test Window: (a) Detection AUROC matrix (all pairs $\ge 0.856$); (b) Economic recovery matrix, with transfer loss highlighted (-58.3% for naive-trained models deployed against adaptive attacks).}
 \label{fig:transfer}
 \end{figure}
 
+Table VI details out-of-distribution transfer performance across single and composite training regimes evaluated over seeds 0 to 4.
+
 \begin{table}[!t]
 \centering
-\caption{Cross-Attack Transfer Performance (5 Seeds)}
+\caption{Cross-Attack Transfer Performance Across Five Evaluation Seeds}
 \label{tab:transfer}
 \scriptsize
-\renewcommand{\arraystretch}{1.08}
-\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabularx}{\columnwidth}{llcccc}
 \toprule
-\textbf{Source} & \textbf{Target} & \textbf{AUROC} & \textbf{Prec.} & \textbf{Rec.} & \textbf{Recov.\%} \\
+\textbf{Source Threat} & \textbf{Target Threat} & \textbf{AUROC} & \textbf{Prec.} & \textbf{Rec.} & \textbf{Recov. (\%)} \\
 \midrule
- Naive & Naive & 0.951 & 0.943 & 0.698 & 34.6 \\
- Naive & Adaptive & 0.915 & 0.942 & 0.411 & $-58.3$ \\
- Naive & Sinusoidal & 0.888 & 0.907 & 0.220 & 4.0 \\
- Adaptive & Naive & 0.960 & 0.933 & 0.688 & 19.3 \\
- Adaptive & Adaptive & 0.965 & 0.974 & 0.702 & $-24.0$ \\
- Adaptive & Sinusoidal & 0.907 & 0.947 & 0.289 & $-10.5$ \\
- Sinusoidal & Naive & 0.876 & 0.584 & 0.415 & 24.3 \\
- Sinusoidal & Adaptive & 0.856 & 0.724 & 0.277 & $-12.4$ \\
- Sinusoidal & Sinusoidal & 0.971 & 0.905 & 0.805 & 71.6 \\
+Naive & Naive & 0.951 & 0.943 & 0.698 & 34.6 \\
+Naive & Adaptive & 0.915 & 0.942 & 0.411 & $-58.3$ \\
+Naive & Sinusoidal & 0.888 & 0.907 & 0.220 & 4.0 \\
+Adaptive & Naive & 0.960 & 0.933 & 0.688 & 19.3 \\
+Adaptive & Adaptive & 0.965 & 0.974 & 0.702 & $-24.0$ \\
+Adaptive & Sinusoidal & 0.907 & 0.947 & 0.289 & $-10.5$ \\
+Sinusoidal & Naive & 0.876 & 0.584 & 0.415 & 24.3 \\
+Sinusoidal & Adaptive & 0.856 & 0.724 & 0.277 & $-12.4$ \\
+Sinusoidal & Sinusoidal & 0.971 & 0.905 & 0.805 & 71.6 \\
 \midrule
- Adapt.+Sin. & Naive & 0.958 & 0.765 & 0.732 & 49.0 \\
- Naive+Sin. & Adaptive & 0.953 & 0.960 & 0.465 & $-17.4$ \\
- Naive+Adapt. & Sinusoidal & 0.922 & 0.974 & 0.181 & $-6.1$ \\
+Adapt. + Sin. & Naive & 0.958 & 0.765 & 0.732 & 49.0 \\
+Naive + Sin. & Adaptive & 0.953 & 0.960 & 0.465 & $-17.4$ \\
+Naive + Adapt. & Sinusoidal & 0.922 & 0.974 & 0.181 & $-6.1$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Table~\ref{tab:transfer} and Fig.~\ref{fig:transfer} present transfer results across attack profiles. While detection AUROC remains consistently high ($\ge 0.856$), economic recovery drops sharply when the deployed model encounters unseen attack dynamics: models trained only on naive pulses suffer a $-58.3\%$ recovery penalty against adaptive attacks. Multi-threat training improves cross-attack resilience, elevating naive recovery to $+49.0\%$.
+Classifiers trained on naive rectangular spikes see a complete performance collapse under adaptive ramp attacks, with recall dropping to 0.411 and a -58.3% recovery penalty. The opposite is true with multi-threat training across composite profiles, which leads to significantly improved cross-attack generalization (naive recovery at 49.0%) and a much more moderate degradation under adaptive attacks.
 
-\section{Discussion, Practical Implications, and Limitations}
-\label{sec:discussion_section}
+\section{Discussion}
+\label{sec:discussion}
 
-\subsection{Why Deep Sequence Autoencoders Outperform Generative Priors}
-The figures in Table~\ref{tab:detector_results} show a basic difference between reconstruction error and the ability to detect anomalies. Even though the VAE had the smallest reconstruction error (\$7.85/MWh), its performance in detecting anomalies was almost random (AUROC 0.534). This happens because its continuous Gaussian latent prior functions as a low-pass filter: when there are scarcity spikes, it tends to make the reconstructions move towards the intraday mean (+42.8\% average bias), thereby reducing the reconstruction residual that is needed for detection. Denoising diffusion models also face similar problems in multi-channel settings (0.528 AUROC) because the auxiliary price streams introduce orthogonal noise without providing directional guidance for the reverse denoising process. On the other hand, recurrent sequence autoencoders (GRU-AE: 0.882 AUROC; LSTM-AE: 0.859 AUROC) retain hidden states that track daily price cycles; the bottleneck cannot compress sudden price spikes, thereby producing clear residual spikes. In the spatial modeling case, the GNN-AE achieves an AUROC of 0.985 for both Path 15 and Path 26 intensities. However, a paired bootstrap test compared with MV-LSTM yields a 95\% confidence interval of $[-0.102, +0.281]$ (including zero), indicating that the improvements are mainly due to the inclusion of multi-hub telemetry rather than simply to the graph attention complexity. Furthermore, our Stage 1 iForest ablation study shows that when the pre-filter is bypassed, the AUROC is nearly the same ($0.869 \pm 0.041$) as when the pre-filter is used ($0.882$). However, the CPU latency increases by $3.2\times$ ($1.14\,\text{ms} \to 3.65\,\text{ms}$), thus confirming that the pre-filter acts as a low-overhead screening mechanism.
+\subsection{Mechanism of Recurrent Autoencoder Performance}
+Although the VAE achieves low reconstruction residuals (\$7.85/MWh), its anomaly detection capability remains near random (0.576 AUROC on the Primary Test Window). Unimodal Gaussian latent priors regularise the network weights towards the intraday means, resulting in a +42.8% reconstruction bias that suppresses price-spike residuals below the detection threshold. Diffusion models exhibit the same limitations across the multi-hub channels (0.528 AUROC), whereas auxiliary pricing channels add orthogonal noise without directional reverse guidance. Recurrent sequence autoencoders, on the other hand, can track the diurnal net-load cycles via their hidden-state memory; their very compact bottlenecks are unable to reconstruct the sharp price excursions and thus produce very sharp residual errors, which effectively isolate the extreme price spikes.
 
-\subsection{Why Tabular Q-Learning Outperforms Deep Neural Approximations}
-In our tests, deep Q-Networks showed rather weak trading performance (with signal: \$5,246; without: \$5,931), performing worse than both tabular Q-learning (\$12,240) and the heuristic baselines (\$13,089). The strong rewards, caused by heavy-tailed price spikes, lead to gradient instability and overestimation of value in deep neural networks. On the other hand, tabular Q-learning on the compact discrete state space $s=(p_z, a_{\text{flag}}, s_{\text{soc}})$ with $|\mathcal{S}|=250$ states ensures convergence through the Banach fixed-point theorem (with $\gamma = 0.95 < 1$). When the recurrent autoencoder alerts are taken into account, net returns increase nearly fourfold (from \$3,090 to \$11,957), and the cross-seed standard deviation is reduced by 89.9\% (that is, a 99.0\% reduction in variance). Moreover, the anomaly state halts exploratory discharge during hours of low spread ($\le \$15$/MWh), thereby reducing battery degradation by 37.3\% (from 1,420 to 890 full cycles).
+\subsection{Convergence Guarantees and Tabular Q-Learning Stability}
+Deep RL agents do worse than tabular controllers ($5,246 to $5,931 vs $12,240 on the Primary Test Window) due to gradient instability in the face of heavy-tailed market rewards. Discrete tabular Q-learning avoids the problem of gradient degradation entirely, as it is guaranteed to converge (via the Banach fixed point theorem) for any $\gamma < 1$ (we use $\gamma = 0.95$). Limiting the state representation to 250 cells protects the value table from the ravages of extreme turbulence as a single $1k/MWh price spike will only update the value of the cell that was visited and won't have any effect on the values of the adjacent cells. Conditioning tabular Q-learning on the recurrent anomaly alerts gives a 4x improvement in trading returns over the unconditioned baseline (from $3,090 to $11,957 on the Primary Test Window), an 89.9% reduction in cross-seed std dev and a 37.3% reduction in throughput degradation.
 
-\subsection{Mechanisms of Defensive Failure Under Adaptive Cyber-Attacks}
-The figures in Table~\ref{tab:adv_detect} show that a high detection AUROC does not mean that financial protection is guaranteed. Even though it achieved an AUROC of 0.965 when subjected to adaptive attacks, defensive filtering resulted in a net economic loss (ranging from -24.0\% to -31.6\%, falling to -58.3\% in transfer tests). This result is due to the imbalance in costs associated with the different classification outcomes: a true positive saves an average of \$23.93 by preventing synthetic spikes, while a false positive causes discharge to be suppressed during real scarcity events, resulting in losses of between \$64.28 and \$240.35 per event. Since adaptive raised-cosine attacks are very similar to genuine morning load ramps, the required break-even precision increases to $p^* = 0.898$. As the classifier's precision ($p=0.765$) is below this level, the damage caused by false alarms exceeds the benefits of mitigating the attacks. Consequently, in wholesale power markets it may be more economically sensible to proceed without any mitigation in the face of subtle attacks than to apply defensive filtering which inadvertently suppresses real price spikes.
+\subsection{Financial Breakdown Under Adaptive Cyberattacks}
+Despite achieving a 0.965 detection AUROC against adaptive attacks, defensive filtering leads to a negative economic recovery (-24.0% to -31.6% in the Primary Test Window) as a result of the asymmetry in the cost of misclassification. A true positive saves $23.93 by avoiding a synthetic price spike, whereas a false alarm costs between $64.28 and $240.35 by suppressing discharge during times of actual scarcity. The adaptive raised-cosine attacks are designed to resemble real morning load ramps, so the classifier ends up with false alarms during genuine peak hours. It therefore must achieve a break-even precision of p* = 0.898, which completely overwhelms the defensive savings.
 
-\subsection{Sub-Hourly Scalability and Real-Time Grid Latency}
-Over 10,000 cycles, it has been confirmed that the entire process takes an average of 1.72\,ms (feature extraction: 0.38\,ms, GRU-AE inference: 1.14\,ms, XGBoost classification: 0.18\,ms, and Q-learning table lookup: $<0.02$\,ms), with the figure rising to 3.58\,ms when a 5-seed ensemble is used. This level of overhead amounts to only 0.0012\% of a CAISO 5-minute real-time dispatch window. Continuous evaluation of the defense classifier on uncorrupted settlement data results in a minor 1.8\% loss of profit, which is the basic operational cost of maintaining the defensive filtering under normal grid conditions.
+\subsection{Execution Latency and Grid Telemetry Scalability}
+Computational profiling shows the full dispatch pipeline runs in 1.72ms (3.58ms for the 5-seed ensemble), using 0.00057% of a CAISO 5-minute RTD settlement interval (0.0012% for the ensemble) and provides a significant margin for SCADA telemetry validation. The defensive filter running continuously on pristine market data results in a very small 1.8% reduction in profit, which is the cost of the cyber insurance in operation.
 
-\subsection{Practical Limitations and Threats to Validity}
-Three operational limitations of this study should be noted:
-(1) \textbf{Degradation Modeling:} The linearized throughput wear ($c_{\text{deg}} = \$2.50$/MWh, $\approx \$25$/cycle~\cite{Xu_BESS_Degradation}) does include the cumulative cycling costs but fails to take into account non-linear electro-thermal rainflow fatigue, depth-of-discharge curves, or the effects of ambient temperature;
-(2) \textbf{Market Scope:} Empirical validation focuses on CAISO nodal settlements; although CAISO represents the largest battery market in the United States, settlement mechanisms and reserve requirements differ in other regions such as ERCOT and PJM;
-(3) \textbf{Price-Taker Formulation:} The asset is assumed to be a price-taker having a capacity of 10\,MW and a storage level of 10\,MWh. Even though installations of this kind are typical of individual distributed energy resources, large portfolios comprising hundreds of megawatts can influence clearing prices and therefore require bi-level equilibrium dispatch models.
+\subsection{Limits of Operation and Methodology}
+The limits of operation of this study can be identified as follows:
+(1) \textit{Degradation Physics:} Linear cost for degradation per throughput (\$2.50/MWh)~\cite{Xu_BESS_Degradation} does not take into account non-linear electro-thermal fatigue and temperature variations effect.
+(2) \textit{Settlement:} Empirical investigation considers CAISO market framework, while other regions have different settlement practices and define the reserve differently, e.g., PJM and ERCOT;
+(3) Price-Taking behavior: 10mw/10mwh battery operates as a price-taker. For other storage facilities, a bi-level equilibrium bidding model would be necessary.
 
 \section{Conclusion}
 \label{sec:conclusion}
+Wholesale battery storage systems are caught in an operational compromise between exploiting rare scarcity events for profit and dealing with the corruption of cyber-telemetry. The current generation of dispatch controllers lacks causal mechanisms to address the heavy-tailed nature of price volatility whilst also accounting for the asymmetric cost of false alarms. We present an online causal dispatch framework that fuses recurrent autoencoders with provably convergent tabular Q-learning and asymmetric defensive filtering. Over 32,832 settlement hours from CAISO on the Primary Test Window, the recurrent state conditioning increased the tabular Q-learning returns from $3,090 to $12,240 and reduced the cross-seed standard deviation by 89.9%. The defensive filtering itself is subject to negative recovery as low as -58.3% under adaptive attacks, as the suppression of false-alarm peaks can result in a loss of up to -$240.35 per event. The derived break-even precision metric (p*) shows that cyber-physical defenses must be assessed in terms of net operating cash flow rather than classification accuracy. Future work should be concerned about extending the approach for non-linear electro-thermal degradation problems, multi-market testing for ERCOT and PJM, and equilibrium bidding for price-maker storage fleet.
 
-Wholesale battery energy storage systems face a critical operational trade-off between capturing rare, high-value price spikes during grid scarcity and safeguarding dispatch controllers against telemetry corruption or malicious spoofing. To resolve this challenge without relying on price clairvoyance, this paper developed an end-to-end causal dispatch architecture that integrates unsupervised recurrent autoencoders, tabular Q-learning, and an asymmetric-risk defense classifier for merchant energy arbitrage and ancillary service co-optimization. Across 32,832 continuous settlement hours from CAISO, the recurrent autoencoder achieved an anomaly detection AUROC of 0.882 (and 0.985 for multi-hub spatial graphs), substantially outperforming Gaussian generative baselines. Integrating autoencoder alerts into tabular Q-learning quadrupled test arbitrage profits from \$3,090 to \$11,957, slashed cross-seed policy variance by 99.0\%, and reduced physical battery throughput degradation by 37.3\%. Under adversarial evaluation, the defense filter recovered 71.6\% of revenue under naive spoofing, but incurred net economic losses down to $-58.3\%$ under ramp-aligned adaptive attacks due to high false-alarm penalties. The primary scientific contribution is the derivation of the theoretical break-even precision metric ($p^*$), which formally establishes that extreme price excursions must be treated as asymmetric operational opportunities rather than blind security threats, demonstrating that cyber-physical filters cannot be evaluated by statistical accuracy alone. With an end-to-end computational latency of 1.72\,ms per dispatch step---representing only 0.0012\% of a 5-minute CAISO market clearing window---and a 44.6\% revenue uplift from reserve co-optimization, the framework provides an immediately deployable, risk-sensitive operating blueprint for merchant storage operators. Future research directions will extend this architecture to incorporate non-linear rainflow electrochemical degradation models, evaluate policy transferability across ERCOT and PJM market designs, and formulate strategic bi-level equilibrium bidding for price-maker storage fleets.
-
-\section*{Data and Code Availability}
-Software implementations, configuration files, and model weights are accessible at \url{https://github.com/k-keshav-aggarwal/battery-storage-optimization-energy-ancillary}. Wholesale settlement datasets are publicly available from CAISO OASIS~\cite{CAISO}.
+\vspace{2pt}
+\noindent\textbf{Data and Code Availability:} Code and model weights are accessible at \url{https://github.com/k-keshav-aggarwal/battery-storage-optimization-energy-ancillary}. Wholesale settlement datasets are publicly available from CAISO OASIS~\cite{CAISO}.
 
 \begingroup
-\footnotesize
+\scriptsize
+\def\baselinestretch{0.92}\selectfont
+\setlength{\itemsep}{0pt plus 0.2pt}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \endgroup
