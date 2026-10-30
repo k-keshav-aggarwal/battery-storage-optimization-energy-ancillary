@@ -1,0 +1,19 @@
+A strong IEEE Transactions conclusion generally contains 6 interconnected components, arranged in the following order:
+1. Research Objective (1 sentence): Restate the problem addressed and the primary objective of the study.
+2. Proposed Solution (1–2 sentences): Briefly summarise the proposed framework or methodology without repeating implementation details.
+3. Key Findings (2–3 sentences): Highlight the most important quantitative and qualitative outcomes, emphasising improvements over existing methods.
+4. Scientific Contribution (1–2 sentences): Explain what new knowledge, methodology, or insight the work contributes to the field.
+5. Practical Significance (1 sentence): Describe the engineering relevance, real-world applicability, or potential deployment of the proposed approach.
+6. Future Work (1 sentence): Mention one or two logical future research directions that naturally extend the present work.
+The conclusion should follow this progression:
+Research Objective → Proposed Solution → Key Findings → Scientific Contribution → Practical Significance → Future Work
+Abstarct: 
+1. Background (1 sentence): Briefly introduce the research problem and establish its importance.
+2. Research Gap (1–2 sentences): Clearly identify the limitations of existing methods and explain the need for a new approach.
+3. Proposed Method (2–3 sentences): Present the proposed framework or methodology, highlighting its main components and overall workflow.
+4. Technical Novelty (1–2 sentences): Explain the key scientific or methodological innovation that differentiates the proposed work from prior studies.
+5. Experimental Setup (1 sentence): Mention the datasets, experimental conditions, or benchmark methods used for validation.
+6. Key Results (2 sentences): Report the most important quantitative findings using relevant performance metrics (e.g., RMSE, MAE, Accuracy, R²) and comparisons with state-of-the-art methods.
+7. Significance (1 sentence): Conclude by stating the practical impact, potential applications, and broader contribution of the proposed work.
+This 7-step structure follows the logical flow:
+Background → Research Gap → Proposed Method → Technical Novelty → Experimental Setup → Key Results → Significance
