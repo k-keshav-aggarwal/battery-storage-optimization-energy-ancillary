@@ -1,0 +1,161 @@
+The paper currently introduces several sophisticated technologies in quick succession: isolation forest, VAE, GRU-AE, LSTM-AE, graph attention, XGBoost, Q-learning, and asymmetric filtering.
+
+A reader may ask why all these models are necessary.
+
+I recommend explaining the proposed method through a simple operational scenario before presenting the mathematical equations.
+
+
+
+Suggested conceptual flow
+
+1. Electricity market prices
+
+Historical LMP and battery operating state
+2. GRU-AE market anomaly scoring
+
+Identify unusual price patterns that can inform dispatch
+3. Tabular Q-learning
+
+Select charge, discharge, or idle from anomaly-aware states
+4. Cyberattack detection and defensive control
+
+Evaluate suspicious telemetry and, if necessary, adjust the dispatch signal
+5. Physically feasible BESS operation
+
+Respect power, SoC, and reserve constraints; evaluate realized economic returns
+Conceptual explanation only. The actual decision ordering should reflect the implementation; in particular, any telemetry defense that changes the current action must operate before that action is executed
+
+A short illustrative scenario would then explain the distinction:
+
+During a genuine scarcity event, the system should recognize that a large price spike may be economically valuable and retain the opportunity to discharge. During a spoofed price spike, the system should avoid premature discharge that would reduce stored energy ahead of genuine high-price periods.
+
+The manuscript generally communicates its results, but several sentences sound conversational, overly assertive, or imprecise for a Transactions journal.
+
+Below are specific examples and suggested revisions.
+
+Location
+
+Current wording
+
+Recommended wording
+
+Abstract, p. 1
+
+"controllers fail in the face of heavy-tailed price spikes"
+
+"controllers may exhibit unstable learning under heavy-tailed electricity-price distributions"
+
+Introduction, p. 1
+
+"Solar generation expansion has completely restructured"
+
+"The increasing penetration of solar generation has significantly altered"
+
+Introduction, p. 1
+
+"You have to be able to hold your energy"
+
+"Profitable arbitrage therefore requires retaining sufficient stored energy for high-price intervals."
+
+Introduction, p. 1
+
+"There are still unresolved operational impediments"
+
+"Several operational challenges remain unresolved."
+
+Related Work, p. 2
+
+"Prior dispatch controllers have very little success"
+
+"Existing dispatch strategies face limitations in handling extreme price volatility."
+
+Related Work, p. 2
+
+"Previous work has established technical prowess"
+
+"Previous studies have demonstrated advances in individual areas."
+
+Related Work, p. 2
+
+"This paper precisely addresses that void"
+
+"This study addresses the identified research gap."
+
+Methodology, p. 3
+
+"will screen out coarse price anomalies"
+
+"screens for coarse price anomalies"
+
+Methodology, p. 5
+
+"The controller pulls the historical telemetry"
+
+"The controller receives historical price observations."
+
+Results, p. 6
+
+"the biggest improvement"
+
+"the largest observed improvement"
+
+Results, p. 6
+
+"hits $12,810"
+
+"achieves a net profit of $12,810"
+
+Results, p. 7
+
+"chattering"
+
+"frequent switching between charging and discharging actions" (define once before using chattering)
+
+Discussion, p. 8
+
+"the ravages of extreme turbulence"
+
+"the effects of extreme price volatility"
+
+Discussion, p. 8
+
+"Deep RL agents do worse"
+
+"The evaluated deep RL baselines achieve lower returns."
+
+Discussion, p. 9
+
+"the cost of the cyber insurance in operation"
+
+"the operational cost of maintaining the defensive filter"
+
+Limitations, p. 9
+
+"temperature variations effect"
+
+"effects of temperature variations"
+
+Other technical editing recommendations include consistently writing state of charge (SoC), equivalent full cycles (EFCs), false data injection (FDI), and round-trip efficiency throughout the manuscript.
+
+Use “Fig. 1” and “(1)” consistently when referring to figures and numbered equations, according to the selected IEEE journal's style. Ensure units are written as 10 MW/10 MWh, 24 h, 1.72 ms, and $/MWh with consistent spacing.
+
+Avoid alternating between American and British spellings such as realized/realised, optimization/optimisation, and behavior/behaviour. IEEE journals commonly use American English.
+
+Rewrite the contribution as below
+
+
+
+Main Contributions
+
+The main contributions of this work are summarized as follows:
+
+Anomaly-aware battery dispatch: We develop a causal energy-arbitrage framework that incorporates the reconstruction residuals of a gated recurrent unit autoencoder (GRU-AE) into a discrete-state Q-learning controller. This representation provides additional information about unusual electricity-price patterns while retaining a computationally efficient tabular control structure.
+
+Evaluation of economic and operational performance: We investigate the influence of anomaly-conditioned state representations on BESS arbitrage profitability, policy variability, and cycling throughput. The proposed GRU-AE-conditioned controller improves test-period profit from $3,090 to $12,240 relative to unconditioned tabular Q-learning, while reducing cross-seed standard deviation by 89.9% and equivalent full-cycle throughput by 37.3%.
+
+Economically informed telemetry defense: We introduce a break-even precision criterion that explicitly accounts for the unequal financial consequences of missed attacks and false alarms. The analysis demonstrates why conventional classification metrics alone may be insufficient for evaluating cyberattack defenses in merchant battery operations.
+
+Assessment of adversarial robustness: We evaluate the framework against synthetic pulse, adaptive ramp, and sinusoidal price-spoofing attacks, including cross-attack transfer settings. The results identify operating conditions under which anomaly-based defense improves financial performance and conditions under which false alarms lead to negative economic recovery.
+
+Please correct these and share the revised paper
+

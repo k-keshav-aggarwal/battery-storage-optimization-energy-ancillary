@@ -17,100 +17,104 @@
 \providecommand*\HyPL@Entry[1]{}
 \citation{Lago_EPF_Benchmark}
 \citation{Sioshansi_Arbitrage,Chen_DRL_BESS,Shi_BESS_Coopt}
-\citation{He_CAISO_BESS,Dvorkin_BESS_Coopt}
+\citation{He_CAISO_BESS,Weron_EPF_Review}
+\citation{Dvorkin_BESS_Coopt}
 \citation{Vulnerability_Analysis,AE_Anomaly,Xie_FDI,Kurt_FDI_Detection}
 \citation{Kurt_FDI_Detection}
+\citation{Shi_BESS_Coopt}
+\citation{Mnih_DQN}
 \HyPL@Entry{0<</S/D>>}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
 \newlabel{sec:intro}{{I}{1}{Introduction}{section.1}{}}
 \citation{Lago_EPF_Benchmark}
+\citation{Weron_EPF_Review}
 \citation{Audibert_USAD}
 \citation{VAE}
 \citation{DDPM}
-\citation{Shi_BESS_Coopt,Dvorkin_BESS_Coopt,He_CAISO_BESS}
-\citation{RL_Dispatch,Chen_DRL_BESS,Sutton_RL}
-\citation{Mnih_DQN}
-\citation{Xie_FDI,Kurt_FDI_Detection,Vulnerability_Analysis}
+\citation{Cho_GRU}
+\citation{Dvorkin_BESS_Coopt}
+\citation{RL_Dispatch,Sutton_RL}
+\citation{Mnih_DQN,Chen_DRL_BESS}
+\citation{Xie_FDI,Kurt_FDI_Detection}
 \citation{AE_Anomaly}
-\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work \& Research Gaps}{2}{section.2}\protected@file@percent }
-\newlabel{sec:related_work}{{II}{2}{Related Work \& Research Gaps}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Electricity Price Anomaly Detection}{2}{subsection.2.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Battery Storage Dispatch and Reinforcement Learning}{2}{subsection.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Cyber-Physical Security in Wholesale Power Markets}{2}{subsection.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Identified Research Gaps}{2}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related_work}{{II}{2}{Related Work}{section.2}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {III}Mathematical Modeling}{2}{section.3}\protected@file@percent }
 \newlabel{sec:math_model}{{III}{2}{Mathematical Modeling}{section.3}{}}
-\citation{Shi_BESS_Coopt}
-\citation{Sutton_RL}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Operational Overview and Illustrative Scenario}{2}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:overview_scenario}{{\mbox  {III-A}}{2}{Operational Overview and Illustrative Scenario}{subsection.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Physical Storage Dynamics and Feasible-Power Clipping}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{eq:clip_dis}{{1}{3}{Physical Storage Dynamics and Feasible-Power Clipping}{equation.3.1}{}}
+\newlabel{eq:clip_ch}{{2}{3}{Physical Storage Dynamics and Feasible-Power Clipping}{equation.3.2}{}}
+\newlabel{eq:soc_dynamics}{{3}{3}{Physical Storage Dynamics and Feasible-Power Clipping}{equation.3.3}{}}
+\newlabel{eq:soc_limits}{{4}{3}{Physical Storage Dynamics and Feasible-Power Clipping}{equation.3.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces System architecture and execution flow: CAISO telemetry undergoes causal feature extraction and telemetry defense; a verified or sanitized sequence is scored by the detector stage, incorporated into the anomaly-conditioned state, and passed to the Q-learning dispatch and physical feasibility layers. Alternative detector families and the 5-seed ensemble are used for evaluation.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:architecture}{{1}{3}{System architecture and execution flow: CAISO telemetry undergoes causal feature extraction and telemetry defense; a verified or sanitized sequence is scored by the detector stage, incorporated into the anomaly-conditioned state, and passed to the Q-learning dispatch and physical feasibility layers. Alternative detector families and the 5-seed ensemble are used for evaluation}{figure.1}{}}
 \citation{Xu_BESS_Degradation}
-\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Nomenclature and Operational Parameters}}{3}{table.1}\protected@file@percent }
-\newlabel{tab:nomenclature}{{I}{3}{Nomenclature and Operational Parameters}{table.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Battery state-of-charge ($SoC$) dynamics across a 336-hour window, verifying physical feasibility ($0 \le E_t \le 10$\,MWh) under clipping ($E_0 = 5$\,MWh).}}{3}{figure.1}\protected@file@percent }
-\newlabel{fig:soc_trajectory}{{1}{3}{Battery state-of-charge ($SoC$) dynamics across a 336-hour window, verifying physical feasibility ($0 \le E_t \le 10$\,MWh) under clipping ($E_0 = 5$\,MWh)}{figure.1}{}}
-\newlabel{eq:clip_dis}{{1}{3}{Mathematical Modeling}{equation.3.1}{}}
-\newlabel{eq:clip_ch}{{2}{3}{Mathematical Modeling}{equation.3.2}{}}
-\newlabel{eq:soc_dynamics}{{3}{3}{Mathematical Modeling}{equation.3.3}{}}
-\newlabel{eq:soc_limits}{{4}{3}{Mathematical Modeling}{equation.3.4}{}}
-\newlabel{eq:coopt_obj}{{5}{3}{Mathematical Modeling}{equation.3.5}{}}
-\newlabel{eq:headroom}{{6}{3}{Mathematical Modeling}{equation.3.6}{}}
-\newlabel{eq:energy_res}{{7}{3}{Mathematical Modeling}{equation.3.7}{}}
-\newlabel{eq:score}{{8}{3}{Mathematical Modeling}{equation.3.8}{}}
-\newlabel{eq:gat}{{9}{3}{Mathematical Modeling}{equation.3.9}{}}
-\newlabel{eq:reward}{{10}{3}{Mathematical Modeling}{equation.3.10}{}}
-\newlabel{eq:qlearning}{{11}{3}{Mathematical Modeling}{equation.3.11}{}}
-\citation{IForest}
-\citation{VAE}
-\citation{Audibert_USAD}
-\citation{GAT}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces SoC trajectory over the 336 h of the Primary Test Window. Realized clipping keeps stored energy within physical bounds without boundary violations.}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:soc_trajectory}{{2}{4}{SoC trajectory over the 336 h of the Primary Test Window. Realized clipping keeps stored energy within physical bounds without boundary violations}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Wholesale Ancillary Service Co-Optimization}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{eq:coopt_obj}{{5}{4}{Wholesale Ancillary Service Co-Optimization}{equation.3.5}{}}
+\newlabel{eq:headroom}{{6}{4}{Wholesale Ancillary Service Co-Optimization}{equation.3.6}{}}
+\newlabel{eq:headroom_ch}{{7}{4}{Wholesale Ancillary Service Co-Optimization}{equation.3.7}{}}
+\newlabel{eq:energy_res}{{8}{4}{Wholesale Ancillary Service Co-Optimization}{equation.3.8}{}}
+\newlabel{eq:energy_res_ch}{{9}{4}{Wholesale Ancillary Service Co-Optimization}{equation.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Causal Sequence Autoencoder Scoring}{4}{subsection.3.4}\protected@file@percent }
+\newlabel{eq:ae_score}{{10}{4}{Causal Sequence Autoencoder Scoring}{equation.3.10}{}}
+\newlabel{eq:gat_attn}{{11}{4}{Causal Sequence Autoencoder Scoring}{equation.3.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}Anomaly-Conditioned Tabular Q-Learning}{4}{subsection.3.5}\protected@file@percent }
+\newlabel{eq:reward}{{12}{4}{Anomaly-Conditioned Tabular Q-Learning}{equation.3.12}{}}
+\newlabel{eq:qlearning}{{13}{4}{Anomaly-Conditioned Tabular Q-Learning}{equation.3.13}{}}
+\newlabel{eq:contraction}{{14}{4}{Anomaly-Conditioned Tabular Q-Learning}{equation.3.14}{}}
+\citation{CAISO}
 \citation{XGBoost}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces System architecture: raw CAISO price telemetry undergoes causal feature extraction, Stage 1 iForest pre-filtering, Stage 2 deep sequence autoencoders, and 5-seed ensemble dispatch.}}{4}{figure.2}\protected@file@percent }
-\newlabel{fig:architecture}{{2}{4}{System architecture: raw CAISO price telemetry undergoes causal feature extraction, Stage 1 iForest pre-filtering, Stage 2 deep sequence autoencoders, and 5-seed ensemble dispatch}{figure.2}{}}
-\newlabel{eq:contraction_proof}{{12}{4}{Mathematical Modeling}{equation.3.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {IV}Methodology \& System Architecture}{4}{section.4}\protected@file@percent }
-\newlabel{sec:methodology}{{IV}{4}{Methodology \& System Architecture}{section.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Dataset Partitioning and Sample Counts}}{4}{table.2}\protected@file@percent }
-\newlabel{tab:partitions}{{II}{4}{Dataset Partitioning and Sample Counts}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Defensive Mitigation and Economic Break-Even Precision}{5}{subsection.3.6}\protected@file@percent }
+\newlabel{eq:damage}{{15}{5}{Defensive Mitigation and Economic Break-Even Precision}{equation.3.15}{}}
+\newlabel{eq:recovery}{{16}{5}{Defensive Mitigation and Economic Break-Even Precision}{equation.3.16}{}}
+\newlabel{eq:sanitized_price}{{17}{5}{Defensive Mitigation and Economic Break-Even Precision}{equation.3.17}{}}
+\newlabel{eq:breakeven}{{18}{5}{Defensive Mitigation and Economic Break-Even Precision}{equation.3.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Methodology and System Architecture}{5}{section.4}\protected@file@percent }
+\newlabel{sec:methodology}{{IV}{5}{Methodology and System Architecture}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Decision Timeline and Market Settlement}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Data Sources, Exclusions, and Partitioning}{5}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Dataset Partitioning and Sample Allocations}}{5}{table.1}\protected@file@percent }
+\newlabel{tab:partitions}{{I}{5}{Dataset Partitioning and Sample Allocations}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Causal Feature Engineering and Machine Learning Inputs}{5}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Adversarial Threat Model}{5}{subsection.4.4}\protected@file@percent }
 \citation{Xu_BESS_Degradation}
-\citation{Sutton_RL}
-\citation{Xu_BESS_Degradation}
-\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Performance Master Summary: Accuracy of Model Reconstruction and Anomaly Identification}}{5}{table.3}\protected@file@percent }
-\newlabel{tab:detector_results}{{III}{5}{Performance Master Summary: Accuracy of Model Reconstruction and Anomaly Identification}{table.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Results}{5}{section.5}\protected@file@percent }
-\newlabel{sec:results}{{V}{5}{Experimental Results}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Model Reconstruction and Anomaly Identification Accuracy}{5}{subsection.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Arbitrage Performance and Controller State Ablation}{5}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Battery Cycling Degradation and Per-Detector Economics}{5}{subsection.5.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Test-window ROC plots of 5-seed ensembles for CAISO data: GRU-AE (downward triangle), LSTM-AE (diamond), Diffusion (upward triangle), iForest (circle), and VAE (square). Inset shows low-FPR regime ($\text  {FPR} \le 0.12$).}}{5}{figure.3}\protected@file@percent }
-\newlabel{fig:roc}{{3}{5}{Test-window ROC plots of 5-seed ensembles for CAISO data: GRU-AE (downward triangle), LSTM-AE (diamond), Diffusion (upward triangle), iForest (circle), and VAE (square). Inset shows low-FPR regime ($\text {FPR} \le 0.12$)}{figure.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Ancillary Service Joint Co-Optimization Gains}{5}{subsection.5.4}\protected@file@percent }
-\citation{Kurt_FDI_Detection}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Anomaly timelines for out-of-sample test on CAISO SP15 prices: (a) 6-month continuous period (1 Jul--31 Dec 2025) comparing reference anomalies ($23$\,h) and LSTM-AE alerts ($88$\,h, 2\% budget); (b) Zoom-in of August 2025 heatwave spikes (\$107.43/MWh).}}{6}{figure.4}\protected@file@percent }
-\newlabel{fig:timeline}{{4}{6}{Anomaly timelines for out-of-sample test on CAISO SP15 prices: (a) 6-month continuous period (1 Jul--31 Dec 2025) comparing reference anomalies ($23$\,h) and LSTM-AE alerts ($88$\,h, 2\% budget); (b) Zoom-in of August 2025 heatwave spikes (\$107.43/MWh)}{figure.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Arbitrage Earnings and Controller State Feature Ablation}}{6}{table.4}\protected@file@percent }
-\newlabel{tab:economics}{{IV}{6}{Arbitrage Earnings and Controller State Feature Ablation}{table.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Per-Detector Arbitrage Performance (Primary Test Window)}}{6}{table.5}\protected@file@percent }
-\newlabel{tab:perdetector}{{V}{6}{Per-Detector Arbitrage Performance (Primary Test Window)}{table.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Adversarial Robustness and Economic Recovery}{6}{subsection.5.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Adversarial Detection and Economic Recovery (5 Seeds)}}{6}{table.6}\protected@file@percent }
-\newlabel{tab:adv_detect}{{VI}{6}{Adversarial Detection and Economic Recovery (5 Seeds)}{table.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Break-Even Precision: Machine-Learning Classifier vs.\ Simple Threshold}}{6}{table.7}\protected@file@percent }
-\newlabel{tab:breakeven}{{VII}{6}{Break-Even Precision: Machine-Learning Classifier vs.\ Simple Threshold}{table.7}{}}
-\newlabel{eq:damage}{{13}{6}{Adversarial Robustness and Economic Recovery}{equation.5.13}{}}
-\newlabel{eq:recovery}{{14}{6}{Adversarial Robustness and Economic Recovery}{equation.5.14}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Break-Even Precision Analysis ($p^*$)}{6}{subsection.5.6}\protected@file@percent }
-\newlabel{eq:breakeven}{{15}{6}{Break-Even Precision Analysis ($p^*$)}{equation.5.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-G}}Cross-Attack Generalization and Transfer Performance}{6}{subsection.5.7}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative returns for Primary Test: (a) Heuristics, directional spread, and tabular Q-learning, highlighting quadrupled Q-learning returns and 89.9\% std dev reduction (99.0\% variance reduction); (b) Win rates in directional arbitrage.}}{7}{figure.5}\protected@file@percent }
-\newlabel{fig:profit}{{5}{7}{Cumulative returns for Primary Test: (a) Heuristics, directional spread, and tabular Q-learning, highlighting quadrupled Q-learning returns and 89.9\% std dev reduction (99.0\% variance reduction); (b) Win rates in directional arbitrage}{figure.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Break-even precision trade-off: (a) Net cash flow vs.\ precision $p$ for classifier ($p^*=0.611$, operating at $p=0.765$) vs.\ threshold rule ($p^*=0.928$); (b) False-alarm penalty asymmetry ($-\$240.35$ vs.\ $-\$64.28$).}}{7}{figure.6}\protected@file@percent }
-\newlabel{fig:breakeven}{{6}{7}{Break-even precision trade-off: (a) Net cash flow vs.\ precision $p$ for classifier ($p^*=0.611$, operating at $p=0.765$) vs.\ threshold rule ($p^*=0.928$); (b) False-alarm penalty asymmetry ($-\$240.35$ vs.\ $-\$64.28$)}{figure.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Cross-attack transfer evaluation: (a) Detection AUROC matrix ($\ge 0.856$); (b) Economic recovery matrix, highlighting transfer vulnerability (e.g., $-58.3\%$ for naive-trained on adaptive).}}{7}{figure.7}\protected@file@percent }
-\newlabel{fig:transfer}{{7}{7}{Cross-attack transfer evaluation: (a) Detection AUROC matrix ($\ge 0.856$); (b) Economic recovery matrix, highlighting transfer vulnerability (e.g., $-58.3\%$ for naive-trained on adaptive)}{figure.7}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion, Practical Implications, and Limitations}{7}{section.6}\protected@file@percent }
-\newlabel{sec:discussion_section}{{VI}{7}{Discussion, Practical Implications, and Limitations}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Why Deep Sequence Autoencoders Outperform Generative Priors}{7}{subsection.6.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Cross-Attack Transfer Performance (5 Seeds)}}{7}{table.8}\protected@file@percent }
-\newlabel{tab:transfer}{{VIII}{7}{Cross-Attack Transfer Performance (5 Seeds)}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Execution Latency and Computational Specifications}{6}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Results}{6}{section.5}\protected@file@percent }
+\newlabel{sec:results}{{V}{6}{Experimental Results}{section.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Receiver operating characteristic curves of 5-seed detector ensembles on the Primary Test Window. The inset displays detection behavior in the low false-positive-rate regime ($\text  {FPR} \le 0.12$).}}{6}{figure.3}\protected@file@percent }
+\newlabel{fig:roc}{{3}{6}{Receiver operating characteristic curves of 5-seed detector ensembles on the Primary Test Window. The inset displays detection behavior in the low false-positive-rate regime ($\text {FPR} \le 0.12$)}{figure.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Arbitrage Earnings and State Feature Ablation}}{6}{table.2}\protected@file@percent }
+\newlabel{tab:economics}{{II}{6}{Arbitrage Earnings and State Feature Ablation}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Anomaly timelines across CAISO SP15 settlement hours on the Primary Test Window: (a) Six-month continuous timeline comparing statistical reference intervals (23 h) to autoencoder alerts (88 h); (b) Detail of the August 2025 heatwave price spikes which reached \$107.43/MWh.}}{6}{figure.4}\protected@file@percent }
+\newlabel{fig:timeline}{{4}{6}{Anomaly timelines across CAISO SP15 settlement hours on the Primary Test Window: (a) Six-month continuous timeline comparing statistical reference intervals (23 h) to autoencoder alerts (88 h); (b) Detail of the August 2025 heatwave price spikes which reached \$107.43/MWh}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Arbitrage Performance and Controller State Feature Ablation}{6}{subsection.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Cumulative arbitrage returns and trading win rates on the Primary Test Window: (a) Cumulative profits for the heuristics, directional spread trading, and tabular Q-learning, with Q-learning profits quadrupled and standard deviation reduced by 89.9\%; (b) Trade win rate trajectories.}}{7}{figure.5}\protected@file@percent }
+\newlabel{fig:profit}{{5}{7}{Cumulative arbitrage returns and trading win rates on the Primary Test Window: (a) Cumulative profits for the heuristics, directional spread trading, and tabular Q-learning, with Q-learning profits quadrupled and standard deviation reduced by 89.9\%; (b) Trade win rate trajectories}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Battery Cycling Degradation and Per-Detector Performance}{7}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Per-Detector Arbitrage Performance on the Primary Test Window}}{7}{table.3}\protected@file@percent }
+\newlabel{tab:perdetector}{{III}{7}{Per-Detector Arbitrage Performance on the Primary Test Window}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Wholesale Ancillary Reserve Co-Optimization Gains}{7}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Adversarial Spoofing and Defensive Recovery}{7}{subsection.5.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Adversarial Detection and Economic Recovery Across Five Seeds}}{8}{table.4}\protected@file@percent }
+\newlabel{tab:adv_detect}{{IV}{8}{Adversarial Detection and Economic Recovery Across Five Seeds}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Break-Even Precision: Machine Learning Classifier vs. Simple Threshold}}{8}{table.5}\protected@file@percent }
+\newlabel{tab:breakeven}{{V}{8}{Break-Even Precision: Machine Learning Classifier vs. Simple Threshold}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Break-Even Precision Analysis}{8}{subsection.5.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Break-even precision trade-offs on the Primary Test Window: (a) Net cash flow versus precision $p$ for the learned classifier ($\bar  {p}^* = 0.611$, operating at $p = 0.765$) and threshold rule ($\bar  {p}^* = 0.928$); (b) Opportunity cost penalty distributions ($-\$64.28$ vs. $-\$240.35$).}}{8}{figure.6}\protected@file@percent }
+\newlabel{fig:breakeven}{{6}{8}{Break-even precision trade-offs on the Primary Test Window: (a) Net cash flow versus precision $p$ for the learned classifier ($\bar {p}^* = 0.611$, operating at $p = 0.765$) and threshold rule ($\bar {p}^* = 0.928$); (b) Opportunity cost penalty distributions ($-\$64.28$ vs. $-\$240.35$)}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-F}}Cross-Attack Generalization and Transfer Performance}{8}{subsection.5.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Cross-attack transfer heatmaps on the Primary Test Window: (a) Detection AUROC matrix (all pairs $\ge 0.856$); (b) Economic recovery matrix, with transfer loss highlighted (-58.3\% for naive-trained models deployed against adaptive attacks).}}{8}{figure.7}\protected@file@percent }
+\newlabel{fig:transfer}{{7}{8}{Cross-attack transfer heatmaps on the Primary Test Window: (a) Detection AUROC matrix (all pairs $\ge 0.856$); (b) Economic recovery matrix, with transfer loss highlighted (-58.3\% for naive-trained models deployed against adaptive attacks)}{figure.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Cross-Attack Transfer Performance Across Five Evaluation Seeds}}{8}{table.6}\protected@file@percent }
+\newlabel{tab:transfer}{{VI}{8}{Cross-Attack Transfer Performance Across Five Evaluation Seeds}{table.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion}{8}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{VI}{8}{Discussion}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Mechanism of Recurrent Autoencoder Performance}{8}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Convergence Guarantees and Tabular Q-Learning Stability}{8}{subsection.6.2}\protected@file@percent }
 \citation{Xu_BESS_Degradation}
 \citation{CAISO}
 \bibstyle{IEEEtran}
@@ -120,27 +124,27 @@
 \bibcite{Chen_DRL_BESS}{3}
 \bibcite{Shi_BESS_Coopt}{4}
 \bibcite{He_CAISO_BESS}{5}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Why Tabular Q-Learning Outperforms Deep Neural Approximations}{8}{subsection.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Mechanisms of Defensive Failure Under Adaptive Cyber-Attacks}{8}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Sub-Hourly Scalability and Real-Time Grid Latency}{8}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Practical Limitations and Threats to Validity}{8}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VII}Conclusion \& Future Directions}{8}{section.7}\protected@file@percent }
-\newlabel{sec:conclusion}{{VII}{8}{Conclusion \& Future Directions}{section.7}{}}
-\@writefile{toc}{\contentsline {section}{References}{8}{section*.2}\protected@file@percent }
-\bibcite{Dvorkin_BESS_Coopt}{6}
-\bibcite{Vulnerability_Analysis}{7}
-\bibcite{AE_Anomaly}{8}
-\bibcite{Xie_FDI}{9}
-\bibcite{Kurt_FDI_Detection}{10}
-\bibcite{Audibert_USAD}{11}
-\bibcite{VAE}{12}
-\bibcite{DDPM}{13}
-\bibcite{RL_Dispatch}{14}
-\bibcite{Sutton_RL}{15}
-\bibcite{Mnih_DQN}{16}
-\bibcite{Xu_BESS_Degradation}{17}
-\bibcite{IForest}{18}
-\bibcite{GAT}{19}
-\bibcite{XGBoost}{20}
-\bibcite{CAISO}{21}
+\bibcite{Weron_EPF_Review}{6}
+\bibcite{Dvorkin_BESS_Coopt}{7}
+\bibcite{Vulnerability_Analysis}{8}
+\bibcite{AE_Anomaly}{9}
+\bibcite{Xie_FDI}{10}
+\bibcite{Kurt_FDI_Detection}{11}
+\bibcite{Mnih_DQN}{12}
+\bibcite{Audibert_USAD}{13}
+\bibcite{VAE}{14}
+\bibcite{DDPM}{15}
+\bibcite{Cho_GRU}{16}
+\bibcite{RL_Dispatch}{17}
+\bibcite{Sutton_RL}{18}
+\bibcite{Xu_BESS_Degradation}{19}
+\bibcite{CAISO}{20}
+\bibcite{XGBoost}{21}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Financial Breakdown Under Adaptive Cyberattacks}{9}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Heuristic Benchmarking, Adaptability, and Multi-Product Uplift}{9}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Execution Latency and Grid Telemetry Scalability}{9}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-F}}Limits of Operation and Scope}{9}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Conclusion}{9}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{VII}{9}{Conclusion}{section.7}{}}
+\@writefile{toc}{\contentsline {section}{References}{9}{section*.1}\protected@file@percent }
 \gdef \@abspage@last{9}
