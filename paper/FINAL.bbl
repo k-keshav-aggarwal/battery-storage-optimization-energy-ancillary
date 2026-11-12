@@ -133,8 +133,8 @@ B.~Xu, J.~Zhao, T.~Zheng, E.~Litvinov, and D.~S. Kirschen, ``Factoring the
 \bibitem{CAISO}
 {California Independent System Operator (CAISO)}, ``Open access same-time
   information system ({OASIS}) historical market settlement data,''
-  \url{http://oasis.caiso.com/}, 2026, data retrieved for settlement intervals
-  Jan. 2023--Oct. 2026.
+  \url{https://oasis.caiso.com/}, 2026, data retrieved for settlement intervals
+  Jan. 2023--Mar. 2026.
 
 \bibitem{XGBoost}
 T.~Chen and C.~Guestrin, ``{XGBoost}: A scalable tree boosting system,'' in
