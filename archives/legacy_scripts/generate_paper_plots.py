@@ -764,7 +764,7 @@ def plot_lambda_sensitivity():
     # Panel A: Clean Scenario
     df_clean = df[df["scenario"] == "clean"].sort_values("lam")
     ax1.plot(df_clean["lam"], df_clean["baseline"] / 1000, "k--", lw=1.2, label="Clean Baseline ($485.1K)")
-    ax1.plot(df_clean["lam"], df_clean["penalised"] / 1000, "r-o", lw=1.2, markersize=4, label="Blanket Penalty ($\lambda$)")
+    ax1.plot(df_clean["lam"], df_clean["penalised"] / 1000, "r-o", lw=1.2, markersize=4, label=r"Blanket Penalty ($\lambda$)")
     ax1.plot(df_clean["lam"], df_clean["opportunistic"] / 1000, "g-s", lw=1.4, markersize=4, label="Opportunistic Defense")
     ax1.set_xlabel(r"Penalty Parameter $\lambda$")
     ax1.set_ylabel("Total Net Value ($K)")
@@ -776,7 +776,7 @@ def plot_lambda_sensitivity():
     # Panel B: Attack Scenario
     df_atk = df[df["scenario"] == "attack"].sort_values("lam")
     ax2.plot(df_atk["lam"], df_atk["baseline"] / 1000, "k--", lw=1.2, label="Undefended ($482.9K)")
-    ax2.plot(df_atk["lam"], df_atk["penalised"] / 1000, "r-o", lw=1.2, markersize=4, label="Blanket Penalty ($\lambda$)")
+    ax2.plot(df_atk["lam"], df_atk["penalised"] / 1000, "r-o", lw=1.2, markersize=4, label=r"Blanket Penalty ($\lambda$)")
     ax2.plot(df_atk["lam"], df_atk["opportunistic"] / 1000, "g-s", lw=1.4, markersize=4, label="Opportunistic Defense")
     ax2.set_xlabel(r"Penalty Parameter $\lambda$")
     ax2.set_ylabel("Total Net Value ($K)")

@@ -1,126 +1,114 @@
 # Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning
 
-[![IEEE Paper](https://img.shields.io/badge/IEEE-Transactions-blue.svg)](paper/main.tex)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-green.svg)](https://www.python.org/)
+[![IEEE Paper](https://img.shields.io/badge/IEEE-Transactions-blue.svg)](paper/FINAL.tex)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-green.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-This repository contains the official, leak-free, reproducible implementation and manuscript for **"Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning"**.
+This repository contains the official, leak-free, reproducible codebase and manuscript for **"Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning"**.
 
-The framework combines **Gated Recurrent Unit (GRU) Autoencoders**, **LSTM Autoencoders**, and **Multi-Hub Graph Neural Networks (GNN)** with **Tabular Q-Learning** and a causal Day-Ahead price-response dispatcher to maximize battery energy storage arbitrage while defending against price-tampering attacks in CAISO wholesale electricity markets.
+The framework separates three operational roles in strict causal order:
+1. **XGBoost telemetry screening:** Evaluates incoming price feeds with 17 causal features and sanitizes detected false-data-injection (FDI) attacks prior to dispatch state assembly.
+2. **GRU autoencoder (GRU-AE) pattern scoring:** Scores non-overlapping 24-hour Day-Ahead Market (DAM) blocks using causal training-CDF reconstruction residuals (`LSTM-AE`, `MV-LSTM`, `GNN-AE`, `iForest`, `VAE`, and `DDPM` are benchmarked alongside).
+3. **Tabular Q-learning dispatch & reserve co-optimization:** Selects discrete charge/idle/discharge actions over anomaly-conditioned states, subject to 10 MW / 10 MWh physical clipping and optional four-product CAISO ancillary service reserve co-optimization.
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
-```
+```text
 battery-storage-optimization-energy-ancillary/
-├── src/                        # Modular, leak-free Python package
-│   ├── __init__.py
-│   ├── config.py               # Central physics, seed, and market configurations
-│   ├── data.py                 # CAISO cache ingestion & UTC->PST timezone alignment
-│   ├── features.py             # Strictly causal feature engineering
-│   ├── detect.py               # VAE + Isolation Forest + LOF ensemble
-│   ├── classify.py             # XGBoost genuine-vs-synthetic classifier
-│   ├── dispatch.py             # 24h rolling-horizon day-ahead HiGHS LP dispatcher
-│   ├── attack.py               # Price spike attack generators (naive, adaptive, sinusoidal)
-│   └── evaluate.py             # Bootstrap CIs, profit settlement & damage recovery
-├── scripts/                    # Entry point execution runners
-│   ├── run_experiment.py       # Main end-to-end experiment pipeline
-│   ├── run_breakeven.py        # False-positive / True-positive cost breakeven analysis
-│   ├── run_transfer.py         # Cross-family attack transfer evaluation
-│   ├── run_gnn_eval.py         # GNN baseline comparison runner
-│   ├── pull_prices.py          # Gridstatus CAISO data downloader
-│   └── gnn_vs_multivariate_control.py
-├── notebooks/                  # Canonical Jupyter notebook
-│   └── Paper_Code_v2.1.ipynb   # Executed canonical notebook
-├── archives/                   # Historical experimental notebook variants & legacy drafts
-├── paper/                      # IEEE LaTeX source & bibliography
-│   ├── main.tex                # Submission manuscript source
-│   └── references.bib          # BibTeX references
-├── data_cache/                 # Cached compressed CAISO market datasets (2023-2025)
-├── artifacts_v2/               # Output JSON results & metrics
-├── figs/                       # Generated architecture diagrams & plots
-├── tests/                      # Pytest unit tests & leakage guardrails
-│   └── test_pipeline.py
-├── LICENSE
-├── README.md
-└── requirements.txt
+├── src/                                  # Modular causal pipeline & unit-tested primitives
+│   ├── config.py                         # Baseline v2 module constants & splits
+│   ├── data.py                           # CAISO cache loader & UTC -> America/Los_Angeles alignment
+│   ├── features.py                       # 17 strictly causal telemetry features & expected price
+│   ├── detect.py                         # Unsupervised detector bundle & TrainStats normalization
+│   ├── classify.py                       # XGBoost classifier & conservative validation thresholding
+│   ├── dispatch.py                       # 24-hour Rolling LP dispatcher (SciPy HiGHS)
+│   ├── attack.py                         # Naive, Adaptive, and Sinusoidal attack generators
+│   └── evaluate.py                       # Bootstrap CIs, recovery metrics & classification reports
+├── scripts/                              # Canonical paper & data scripts
+│   ├── run_unified_benchmark.py          # End-to-end benchmark producing artifacts_v3/
+│   ├── regenerate_unified_figures.py     # Generates all 7 600-DPI IEEE figures from artifacts_v3/
+│   ├── pull_prices.py                    # CAISO OASIS LMP & AS market data downloader
+│   ├── run_experiment.py                 # v2 modular experiment runner (uses src/config.py)
+│   ├── run_breakeven.py                  # v2 break-even precision runner
+│   ├── run_transfer.py                   # v2 cross-attack transfer runner
+│   └── run_gnn_eval.py                   # Multi-hub GNN evaluation helper
+├── tests/
+│   └── test_pipeline.py                  # Causality, physical clipping & accounting guardrail tests
+├── paper/
+│   ├── FINAL.tex                         # Canonical IEEE manuscript source
+│   ├── FINAL.pdf                         # Compiled manuscript
+│   ├── references.bib                    # BibTeX bibliography
+│   └── *.png                             # 600-DPI embedded manuscript figures
+├── figs/                                 # Mirror of generated 600-DPI figures
+├── artifacts_v3/                         # Reproducible benchmark outputs backing FINAL.tex
+├── data_cache/                           # Cached CAISO market data (excluded from git)
+├── archives/                             # Historical notebook & draft scripts
+├── requirements.txt
+└── LICENSE
 ```
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### 1. Environment Setup
 ```bash
-# Clone the repository
 git clone https://github.com/k-keshav-aggarwal/battery-storage-optimization-energy-ancillary.git
 cd battery-storage-optimization-energy-ancillary
 
-# Create & activate a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate        # On Windows: .venv\Scripts\activate
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows:     .venv\Scripts\activate
 
-# Install required dependencies
 pip install -r requirements.txt
 ```
 
 ### 2. Run Guardrail Tests
-Verify that all feature causality, battery physical constraints, and leak-prevention unit tests pass:
+Verify strict feature causality, battery storage dynamics, physical power bounds, and economic accounting invariants:
 ```bash
 python tests/test_pipeline.py
-# or
-pytest tests/
 ```
 
-### 3. Execute End-to-End Pipeline
-Run the full detection, classification, and rolling dispatch pipeline across default seeds:
+### 3. Reproduce Canonical Paper Results (`artifacts_v3/`)
+Ensure CAISO market data is cached under `data_cache/` (see Section 4 below), then run the unified end-to-end benchmark:
 ```bash
-# Naive attack scenario
-python scripts/run_experiment.py --attack naive --seeds 0 1 2 3 4
+python scripts/run_unified_benchmark.py --stage all
+```
+This evaluates all 7 detector families, tabular Q-learning state ablations, DQN, 24-hour Rolling LP, four-product reserve co-optimization, adversarial spoofing recovery, break-even precision, and the 12-pair cross-attack transfer matrix across Seeds 0–4 using the exact Section III parameters ($\eta_{\text{ch}} = \eta_{\text{dis}} = \sqrt{0.80}$, $P_{\max} = 10\text{ MW}$, $C = 10\text{ MWh}$, $c_{\text{fee}} = \$0.50/\text{MWh}$, $c_{\text{deg}} = \$2.50/\text{MWh}$) over 27,840 consecutive CAISO hours (Jan. 12, 2023 – Mar. 16, 2026 PT).
 
-# Evasion-aware adaptive attack scenario
-python scripts/run_experiment.py --attack adaptive --seeds 0 1 2 3 4
+*(Note: `src/config.py` retains the earlier `v2` parameterization with $\eta = 0.90$ for the modular `run_experiment.py` and `tests/test_pipeline.py` suite; `scripts/run_unified_benchmark.py` explicitly overrides these constants to match the published manuscript.)*
 
-# Sinusoidal attack scenario
-python scripts/run_experiment.py --attack sinusoidal --seeds 0 1 2 3 4
+### 4. Regenerate IEEE Figures (`figs/` and `paper/`)
+All seven 600-DPI manuscript figures are generated directly from `artifacts_v3/` with zero hardcoded metrics:
+```bash
+python scripts/regenerate_unified_figures.py
 ```
 
-### 4. Refresh CAISO Market Data
-To rebuild the canonical cache, explicitly run:
+### 5. Refresh CAISO Market Data
+To download or refresh CAISO OASIS DAM LMPs (SP15, NP15, ZP26) and four ancillary service clearing prices into `data_cache/`:
 ```bash
 python scripts/pull_prices.py --refresh
 ```
-The downloader fetches the currently retrievable LMP interval directly from
-CAISO OASIS, prefers those fresh rows, and uses the validated archived cache
-only for unavailable or rate-limited intervals.  OASIS no longer serves the
-January 1--11, 2023 LMP interval; the resulting complete merged dataset
-therefore starts at January 12, 2023 and contains 25,944 complete UTC hours
-through December 31, 2025.  The generated files are written under
-`data_cache/`, which is intentionally excluded from version control.
+Note that `load_unified_data()` in `scripts/run_unified_benchmark.py` (matching `src/data.py`) forms the univariate market price column (`hourly["SP15"]`) as the three-hub hourly mean across `TH_NP15_GEN-APND`, `TH_SP15_GEN-APND`, and `TH_ZP26_GEN-APND`, while retaining individual hub series in `wide` for multi-hub spatial baselines (`MV-LSTM`, `GNN-AE`).
 
 ---
 
-## 🔬 Core Findings & Methodology Improvements
+## Manuscript Compilation
 
-The refactored package (`src/`) addresses critical data leakage issues found in legacy notebook prototypes:
-1. **Strictly Causal Feature Engineering**: Replaced centered/future-looking rolling windows (`shift(-window)`) with strictly trailing features.
-2. **Train-Only Normalization**: Score scaling and quantile normalization use training-split statistics only (`TrainStats`).
-3. **Event-Aware Cross-Validation**: Classifier evaluation uses strict temporal holdouts / GroupKFold by event ID to prevent leakages across contiguous multi-hour spike events.
-4. **Real-World Rolling Horizon Dispatch**: Replaced global clairvoyant 3-year Pyomo solvers with realistic 24-hour day-ahead rolling horizon dispatchers.
-5. **Settled Cash Accounting**: All profits are evaluated at actual cleared market prices rather than weighted objective terms.
-
----
-
-## 📜 Paper Citation & Compilation
-
-To compile the IEEE paper LaTeX manuscript into PDF:
+To compile [paper/FINAL.tex](paper/FINAL.tex):
 ```bash
-cd paper/
-pdflatex main.tex
-bibtex main
-pdflatex main.tex
-pdflatex main.tex
+cd paper
+pdflatex FINAL.tex
+bibtex FINAL
+pdflatex FINAL.tex
+pdflatex FINAL.tex
 ```
+*(Or using Tectonic from the repository root: `tectonic paper/FINAL.tex`.)*
 
-For questions or issues, please contact Keshav Aggarwal (`ka9812204392@gmail.com`).
+---
+
+## Contact
+
+For questions regarding the manuscript or reproducibility artifacts, please contact Mukesh Singh (`msingh@thapar.edu`) or Keshav Aggarwal via the repository issue tracker.
