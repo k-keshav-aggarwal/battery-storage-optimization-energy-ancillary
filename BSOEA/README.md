@@ -32,8 +32,7 @@ battery-storage-optimization-energy-ancillary/
 │   ├── pull_prices.py                    # CAISO OASIS LMP & AS market data downloader
 │   ├── run_experiment.py                 # v2 modular experiment runner (uses src/config.py)
 │   ├── run_breakeven.py                  # v2 break-even precision runner
-│   ├── run_transfer.py                   # v2 cross-attack transfer runner
-│   └── run_gnn_eval.py                   # Multi-hub GNN evaluation helper
+│   └── run_transfer.py                   # v2 cross-attack transfer runner
 ├── tests/
 │   └── test_pipeline.py                  # Causality, physical clipping & accounting guardrail tests
 ├── paper/

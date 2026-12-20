@@ -29,13 +29,22 @@ battery-storage-optimization-energy-ancillary/
 ├── scripts/                              # Canonical paper & data scripts
 │   ├── run_unified_benchmark.py          # End-to-end benchmark producing artifacts_v3/
 │   ├── regenerate_unified_figures.py     # Generates all 7 600-DPI IEEE figures from artifacts_v3/
+│   ├── generate_course_diagrams.py       # Generates 9 DFD & UML engineering diagrams in docs/diagrams/
 │   ├── pull_prices.py                    # CAISO OASIS LMP & AS market data downloader
 │   ├── run_experiment.py                 # v2 modular experiment runner (uses src/config.py)
 │   ├── run_breakeven.py                  # v2 break-even precision runner
-│   ├── run_transfer.py                   # v2 cross-attack transfer runner
-│   └── run_gnn_eval.py                   # Multi-hub GNN evaluation helper
+│   └── run_transfer.py                   # v2 cross-attack transfer runner
 ├── tests/
 │   └── test_pipeline.py                  # Causality, physical clipping & accounting guardrail tests
+├── docs/                                 # Software Engineering & Design Documentation (UCS503/PSC292)
+│   ├── README.md                         # Master SE documentation index
+│   ├── 01_Process_Model_and_Agile_Backlog.md
+│   ├── 02_Software_Requirements_Specification.md
+│   ├── 03_Process_and_Data_Modeling_DFDs.md
+│   ├── 04_UML_Analysis_and_Design_Models.md
+│   ├── 05_Function_Points_and_Project_Planning.md
+│   ├── 06_Test_Plan_and_Verification_Report.md
+│   └── diagrams/                         # 300-DPI Level-0/1/2 DFDs & UML diagrams
 ├── paper/
 │   ├── FINAL.tex                         # Canonical IEEE manuscript source
 │   ├── FINAL.pdf                         # Compiled manuscript
