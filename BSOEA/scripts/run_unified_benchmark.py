@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""
-scripts/run_unified_benchmark.py
-================================
-Reproducible end-to-end benchmark generating all metrics in artifacts_v3/:
-  1. Block-causal DAM detection benchmark (iForest, VAE, Diffusion, LSTM-AE, GRU-AE, MV-LSTM, GNN-AE)
-  2. Clean Arbitrage & Q-Learning / DQN / Heuristic / LP Ablations + EFCs + Co-Optimization
-  3. Adversarial Spoofing, Break-Even Precision (p*), Clean Filter Cost, and Transfer Matrix
-     evaluated consistently on BOTH the proposed GRU-AE Tabular Q-Learning controller AND
-     the 24-h Causal Rolling LP benchmark.
-"""
 from __future__ import annotations
 
 import argparse
@@ -51,9 +41,6 @@ from src.features import FEATURE_COLS, build_causal_features, expected_price_cau
 
 torch.set_num_threads(4)
 
-# ---------------------------------------------------------------------------
-# Unified Physical & Market Parameters (Exact Match to Paper Section III)
-# ---------------------------------------------------------------------------
 P_MAX = 10.0
 C_MWH = 10.0
 DT = 1.0
@@ -65,7 +52,6 @@ SEQ_LEN = 24
 SEEDS = [0, 1, 2, 3, 4]
 CUTOFF_DATE = pd.Timestamp("2026-03-16 23:00:00")
 OUT_DIR = REPO_ROOT / "artifacts_v3"
-
 
 def load_unified_data():
     df_long = load_long(str(REPO_ROOT / "data_cache"))
@@ -101,7 +87,6 @@ def load_unified_data():
     te_mask = (hourly["datetime"] >= VAL_END).values
     return hourly, wide, obs_mask, tr_mask, va_mask, te_mask
 
-
 def reference_anomaly_flags(prices: np.ndarray, tr_mask: np.ndarray) -> np.ndarray:
     s = pd.Series(prices)
     med = s.rolling(24 * 30, min_periods=48).median().bfill()
@@ -111,7 +96,6 @@ def reference_anomaly_flags(prices: np.ndarray, tr_mask: np.ndarray) -> np.ndarr
     p_hi = np.quantile(prices[tr_mask], 0.995)
     return ((rz.abs().values > 4.0) | (prices < p_lo) | (prices > p_hi)).astype(int)
 
-
 def make_dam_blocks(arr: np.ndarray, seq_len: int = SEQ_LEN) -> np.ndarray:
     """Non-overlapping midnight-aligned 24-h DAM blocks (block-causal)."""
     n, d = arr.shape
@@ -120,10 +104,6 @@ def make_dam_blocks(arr: np.ndarray, seq_len: int = SEQ_LEN) -> np.ndarray:
         arr = np.vstack([arr, np.zeros((seq_len - rem, d))])
     return arr.reshape(-1, seq_len, d)
 
-
-# ---------------------------------------------------------------------------
-# Detector Models (Exact Match to Paper Section III-D & Repo Architecture)
-# ---------------------------------------------------------------------------
 class GRUAutoencoder(nn.Module):
     def __init__(self, in_dim: int = 1, hidden: int = 32, latent: int = 4, seq_len: int = SEQ_LEN):
         super().__init__()
@@ -140,7 +120,6 @@ class GRUAutoencoder(nn.Module):
         h0 = self.dec_fc(z).unsqueeze(1).repeat(1, self.seq_len, 1)
         dec_out, _ = self.dec(h0)
         return self.out(dec_out)
-
 
 class LSTMAutoencoder(nn.Module):
     def __init__(self, in_dim: int = 1, hidden: int = 32, latent: int = 4, seq_len: int = SEQ_LEN):
@@ -159,7 +138,6 @@ class LSTMAutoencoder(nn.Module):
         dec_out, _ = self.dec(h0)
         return self.out(dec_out)
 
-
 class VAEModel(nn.Module):
     def __init__(self, input_dim: int = SEQ_LEN, latent_dim: int = 6, hidden: int = 48):
         super().__init__()
@@ -177,7 +155,6 @@ class VAEModel(nn.Module):
         mu, logvar = self.mu(h), self.logvar(h).clamp(-8, 8)
         z = mu + torch.randn_like(mu) * torch.exp(0.5 * logvar) if self.training else mu
         return torch.sigmoid(self.dec(z)).reshape(b, t, d), mu, logvar
-
 
 class DDPMDetector(nn.Module):
     def __init__(self, seq_len: int = SEQ_LEN, hidden: int = 96, n_steps: int = 60):
@@ -219,7 +196,6 @@ class DDPMDetector(nn.Module):
                 errs.append(((pred_eps - eps).pow(2) / (1.0 - ab)).numpy())
         return np.mean(errs, axis=0)
 
-
 class GraphAttentionLayer(nn.Module):
     def __init__(self, in_dim: int, out_dim: int):
         super().__init__()
@@ -234,7 +210,6 @@ class GraphAttentionLayer(nn.Module):
         e = nn.functional.leaky_relu(self.a(torch.cat([hi, hj], dim=-1)).squeeze(-1), negative_slope=0.2)
         alpha = torch.softmax(e, dim=-1)
         return torch.einsum("bij,bjd->bid", alpha, h)
-
 
 class GNNAutoencoder(nn.Module):
     def __init__(self, n_nodes: int = 3, gat_hidden: int = 8, gru_hidden: int = 32, latent: int = 4, seq_len: int = SEQ_LEN):
@@ -312,19 +287,16 @@ def train_and_score_block_ae(model_type: str, w_tr: np.ndarray, w_all: np.ndarra
             recon_series = recon[:, :, sp_idx].numpy().flatten()[:n_hours]
     return scores_raw, recon_series, model
 
-
 def train_normalize(raw: np.ndarray, tr_mask: np.ndarray) -> np.ndarray:
     lo = float(np.quantile(raw[tr_mask], 0.01))
     hi = float(np.quantile(raw[tr_mask], 0.99))
     span = hi - lo if (hi - lo) > 1e-12 else 1.0
     return np.clip((raw - lo) / span, 0.0, 1.0)
 
-
 def causal_rank(raw: np.ndarray, tr_mask: np.ndarray) -> np.ndarray:
     """Strictly causal empirical CDF percentile against training observations only."""
     ref_sorted = np.sort(raw[tr_mask])
     return np.searchsorted(ref_sorted, raw, side="right") / float(len(ref_sorted))
-
 
 def best_f1_budget(scores_val: np.ndarray, y_val: np.ndarray, budgets=(0.005, 0.01, 0.02, 0.03, 0.05, 0.10)) -> float:
     best_f1, best_b = -1.0, budgets[1]
@@ -336,7 +308,6 @@ def best_f1_budget(scores_val: np.ndarray, y_val: np.ndarray, budgets=(0.005, 0.
         if f1 > best_f1:
             best_f1, best_b = f1, b
     return float(best_b)
-
 
 def eval_detector_metrics(scores: np.ndarray, y: np.ndarray, va_mask: np.ndarray, te_mask: np.ndarray, budget: float | None = None):
     if budget is None:
@@ -355,10 +326,6 @@ def eval_detector_metrics(scores: np.ndarray, y: np.ndarray, va_mask: np.ndarray
         "pred_test": pred,
     }
 
-
-# ---------------------------------------------------------------------------
-# Battery Physics, Closed-Form Co-Opt Reserves, LP, Heuristic, Q-Learning, DQN
-# ---------------------------------------------------------------------------
 def simulate_step_clip(p_dis_req: float, p_ch_req: float, e_soc: float) -> tuple[float, float, float]:
     p_dis = float(np.clip(p_dis_req, 0.0, min(ETA * e_soc / DT, P_MAX)))
     p_ch = float(np.clip(p_ch_req, 0.0, min((C_MWH - e_soc) / (ETA * DT), P_MAX)))
@@ -367,10 +334,8 @@ def simulate_step_clip(p_dis_req: float, p_ch_req: float, e_soc: float) -> tuple
     e_next = float(np.clip(e_soc + (ETA * p_ch - p_dis / ETA) * DT, 0.0, C_MWH))
     return p_dis, p_ch, e_next
 
-
 def step_reward(p_clear: float, p_dis: float, p_ch: float) -> float:
     return float((p_clear * (p_dis - p_ch) - C_FEE * (p_dis + p_ch) - C_DEG * (p_dis / ETA)) * DT)
-
 
 def allocate_hourly_reserves_exact(p_dis: float, p_ch: float, e_soc: float, p_ru: float, p_rd: float, p_sp: float, p_nsp: float):
     """Exact closed-form solution to the 4-variable hourly reserve LP (Eqs. 6-9)."""
@@ -394,7 +359,6 @@ def allocate_hourly_reserves_exact(p_dis: float, p_ch: float, e_soc: float, p_ru
             cnsp = rem
     rev = float(p_ru * cru + p_rd * crd + p_sp * csp + p_nsp * cnsp) * DT
     return rev, cru, crd, csp, cnsp
-
 
 def evaluate_actions(actions_req: np.ndarray, p_settle: np.ndarray, as_prices=None) -> dict:
     n = len(p_settle)
@@ -429,7 +393,6 @@ def evaluate_actions(actions_req: np.ndarray, p_settle: np.ndarray, as_prices=No
         "efc": throughput_int / C_MWH,
         "soc": soc_arr,
     }
-
 
 def solve_lp_block(prices, soc0: float, term_price: float, as_prices=None):
     h = len(prices)
@@ -490,7 +453,6 @@ def solve_lp_block(prices, soc0: float, term_price: float, as_prices=None):
     x = res.x
     return x[:h], x[h : 2 * h], (x[3 * h : 4 * h], x[4 * h : 5 * h], x[5 * h : 6 * h], x[6 * h : 7 * h])
 
-
 def run_rolling_lp(p_decision: np.ndarray, p_settle: np.ndarray, horizon: int = 24, as_prices=None) -> dict:
     n = len(p_decision)
     soc = E0
@@ -528,7 +490,6 @@ def run_rolling_lp(p_decision: np.ndarray, p_settle: np.ndarray, horizon: int = 
         "soc": soc_trace,
     }
 
-
 def run_heuristic(p_obs: np.ndarray, p_settle: np.ndarray, flag: np.ndarray | None = None, as_prices=None) -> dict:
     s = pd.Series(p_obs)
     lo = s.rolling(24 * 30, min_periods=48).quantile(0.25).bfill().values
@@ -545,7 +506,6 @@ def run_heuristic(p_obs: np.ndarray, p_settle: np.ndarray, flag: np.ndarray | No
         elif p_obs[t] <= lo[t]:
             acts[t] = 0.5
     return evaluate_actions(acts, p_settle, as_prices=as_prices)
-
 
 def run_directional_spread(prices: np.ndarray, flag: np.ndarray, hold_hours: int = 24) -> dict:
     s = pd.Series(prices)
@@ -567,9 +527,7 @@ def run_directional_spread(prices: np.ndarray, flag: np.ndarray, hold_hours: int
         "win_rate": float((arr > 0).mean() * 100.0) if len(arr) else 0.0,
     }
 
-
 ACTIONS = np.array([-1.0, 0.0, 1.0])
-
 
 def discretize_linear_z(prices: np.ndarray, aux: np.ndarray | None, p_mean: float, p_std: float, a_scale_hi: float = 1.0):
     pz = np.clip(((prices - p_mean) / max(p_std, 1e-6) + 3.0) / 6.0 * 10.0, 0, 9).astype(int)
@@ -600,7 +558,6 @@ def train_tabular_q(p_tr, aux_tr, p_mean: float, p_std: float, a_scale_hi: float
             e = e_next
     return Q
 
-
 def eval_tabular_q(Q, p_dec, p_settle, aux_dec, p_mean: float, p_std: float, a_scale_hi: float, use_aux: bool, as_prices=None) -> dict:
     pz, az = discretize_linear_z(p_dec, aux_dec if use_aux else None, p_mean, p_std, a_scale_hi)
     acts = np.zeros(len(p_dec))
@@ -611,7 +568,6 @@ def eval_tabular_q(Q, p_dec, p_settle, aux_dec, p_mean: float, p_std: float, a_s
         acts[t] = ACTIONS[ai]
         _, _, e = simulate_step_clip(-acts[t] * P_MAX if acts[t] < 0 else 0.0, acts[t] * P_MAX if acts[t] > 0 else 0.0, e)
     return evaluate_actions(acts, p_settle, as_prices=as_prices)
-
 
 def train_eval_dqn(p_tr, a_tr, p_val, a_val, p_te, a_te, p_mean, p_std, a_mean, a_std, seed: int, use_anom: bool):
     torch.manual_seed(seed + 42)
@@ -677,9 +633,6 @@ def train_eval_dqn(p_tr, a_tr, p_val, a_val, p_te, a_te, p_mean, p_std, a_mean, 
     return _ev(p_val, a_val), _ev(p_te, a_te)
 
 
-# ---------------------------------------------------------------------------
-# Stage 1: Clean Benchmarks
-# ---------------------------------------------------------------------------
 def run_clean_stage():
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -948,10 +901,6 @@ def run_clean_stage():
     np.save(OUT_DIR / "clean_soc_lp.npy", lp_roll_te["soc"])
     print(f"[CLEAN STAGE COMPLETE] Saved to {OUT_DIR / 'clean_results.json'} in {time.time()-t0:.1f}s")
 
-
-# ---------------------------------------------------------------------------
-# Stage 2: Adversarial Defense, Break-Even Precision, & Transfer (Both Q+GRU & LP)
-# ---------------------------------------------------------------------------
 def run_adversarial_stage():
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1158,7 +1107,6 @@ def run_adversarial_stage():
     with open(OUT_DIR / "adv_results.json", "w") as f:
         json.dump(adv_out, f, indent=2)
     print(f"[ADVERSARIAL STAGE COMPLETE] Saved to {OUT_DIR / 'adv_results.json'} in {time.time()-t0:.1f}s")
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

@@ -1,19 +1,3 @@
-"""Genuine-vs-synthetic classification over detector-flagged hours.
-
-Validation protocol
--------------------
-The notebook lineage used ``StratifiedKFold(shuffle=True)`` over the flagged
-hours. The 88 injected hours came from 16 *contiguous* events, so shuffling put
-hours from the same spike in both the training and the held-out fold. With
-smooth within-event features that is near-duplicate leakage, and it is the
-third of three stacked leaks inflating the reported 0.9723 AUROC.
-
-This module does not cross-validate at all. It fits on the train+validation
-window and reports on a strictly later test window -- the same temporal
-holdout the detectors and the dispatcher use. A ``GroupKFold`` helper keyed on
-event id is provided for anyone who wants a CV estimate as well; it never
-splits one event across folds.
-"""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -55,23 +39,14 @@ def _make_model(seed: int, pos_weight: float):
 
 def select_detector_threshold(scores: np.ndarray, val_mask: np.ndarray,
                               budget: float = 0.12) -> float:
-    """Threshold that flags roughly ``budget`` of validation hours.
-
-    Chosen on validation, never on test. The prefilter's job is recall; the
-    classifier downstream supplies precision.
-    """
+    
     return float(np.quantile(scores[val_mask], 1.0 - budget))
 
 
 def train_classifier(features, y_synthetic: np.ndarray, flagged: np.ndarray,
                      fit_mask: np.ndarray, val_mask: np.ndarray,
                      seed: int = 0) -> ClassifierResult:
-    """Fit on flagged hours inside ``fit_mask``; pick the operating point on val.
-
-    ``fit_mask`` should cover train (+ optionally validation). ``val_mask``
-    selects the hours used to choose the decision threshold; it must be
-    disjoint from the test window.
-    """
+    
     x_all = features[FEATURE_COLS].values
     fit_idx = np.where(fit_mask & flagged)[0]
     val_idx = np.where(val_mask & flagged)[0]
@@ -108,17 +83,7 @@ def train_classifier(features, y_synthetic: np.ndarray, flagged: np.ndarray,
 def conservative_threshold(p_synthetic: np.ndarray, y_synthetic: np.ndarray,
                            flagged: np.ndarray, val_mask: np.ndarray,
                            target_precision: float = 0.99) -> float:
-    """Highest-precision usable operating point, chosen on validation.
-
-    Walks the validation precision-recall curve and takes the threshold with
-    the greatest recall whose precision still meets ``target_precision``. If
-    nothing reaches that bar, falls back to the most precise point that still
-    flags at least one hour -- returning a threshold that flags nothing would
-    make the defence a no-op and hide the failure.
-
-    This regime is the economically important one: false positives land on
-    genuine high-price hours, which are exactly the hours worth selling into.
-    """
+    
     idx = np.where(val_mask & flagged)[0]
     if len(idx) == 0:
         return 1.0

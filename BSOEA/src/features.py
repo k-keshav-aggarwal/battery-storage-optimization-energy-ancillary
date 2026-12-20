@@ -1,25 +1,3 @@
-"""Strictly causal features for genuine-vs-synthetic price classification.
-
-Every feature at hour *t* is a function of prices at hours <= *t* only.
-
-The notebook lineage did not hold to this. Its three highest-importance
-features -- ``f_zscore`` (0.217), ``f_persistence`` (0.169) and
-``f_non_reversion`` (0.161), together 55% of the model's importance mass --
-were all built from ``rolling(center=True)`` or ``shift(-window)``, so they
-read between 3 and 12 hours into the future and then drove a dispatch
-decision at *t*. It also normalised several features by statistics
-(``price_vs_fut.min()/.max()``, ``roc.mean()``) computed over the entire
-series including the evaluation window.
-
-Both classes of leak are removed here. Features are additionally built to be
-scale-free (ratios, robust z-scores, normalised counts) so that no global
-fitted constant is needed at all -- there is nothing left to leak through.
-
-The cost of causality is real and is the point: ``f_non_reversion`` asked
-"did this spike revert?", which cannot be known at decision time. Whatever
-performance is lost by dropping it is the honest price of operating in real
-time, and is reported rather than recovered by peeking.
-"""
 from __future__ import annotations
 
 import numpy as np
@@ -63,15 +41,7 @@ def _trailing_mad(s: pd.Series, window: int) -> pd.Series:
 
 def build_causal_features(datetimes, price_observed: np.ndarray,
                           detector_scores: dict[str, np.ndarray] | None = None) -> pd.DataFrame:
-    """Assemble the causal feature frame.
-
-    Parameters
-    ----------
-    datetimes : array-like of hourly timestamps, ascending and gap-free.
-    price_observed : the schedule the operator sees, attacked or not.
-    detector_scores : optional ``{"vae": ..., "iso": ..., "lof": ...}`` arrays,
-        already normalised using train-split statistics only.
-    """
+    
     dt = pd.to_datetime(pd.Series(datetimes)).reset_index(drop=True)
     p = pd.Series(np.asarray(price_observed, dtype=float)).reset_index(drop=True)
     out = pd.DataFrame({"datetime": dt})
@@ -128,12 +98,7 @@ def build_causal_features(datetimes, price_observed: np.ndarray,
 
 
 def expected_price_causal(datetimes, price_observed: np.ndarray) -> np.ndarray:
-    """A causal 'what this hour normally costs' estimate.
-
-    Blends the trailing same-hour-of-day median with the trailing weekly
-    median. Used as the fallback price when the defence decides not to
-    believe a printed value, and as a robust de-spiked reference.
-    """
+    
     dt = pd.to_datetime(pd.Series(datetimes)).reset_index(drop=True)
     p = pd.Series(np.asarray(price_observed, dtype=float)).reset_index(drop=True)
 
