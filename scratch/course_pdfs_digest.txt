@@ -1,0 +1,382 @@
+﻿warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+Found 15 PDFs
+=== media_1797783550861_2d2c960a.pdf (23 pages) ===
+  P1: UML Class Diagrams Organised by Dr. Ashima Singh Asstt. Professor, CSED PSC292 Engineering Design Project
+  P2: Complexity and Modeling • Modeling is a well-accepted engineering technique for dealing with complexity • Models let us focus on one view of the system while ignoring irrelevant details (a simplification of reality) ▫Exa
+  P3: A model is an abstraction of a system, specifying the modeled system from a certain viewpoint and at a certain level of abstraction PSC292 Engineering Design Project
+  P4: Software Modeling • Why do we create models of software systems? • Models help us visualize and understand the system we're building • Models are used to document the design of the system and communicate it to others • M
+  P5: The Unified Modeling Language • UML is a standard graphical notation for drawing models • UML defines a variety of diagrams for ▫Structural modeling ▫Behavioral modeling ▫Physical modeling • UML is an important skill ▫Fr
+  P6: Different ways of using UML • Conceptual Modeling (a.k.a., Domain Modeling) • Software Modeling • Sketching ▫whiteboard discussion, document figures • Blueprints ▫designers create UML models to guide construction ▫more c
+  P7: Overview of UML Diagrams • Structural Diagrams ▫Class - static class structure ▫Object - runtime object structure • Behavioral Diagrams ▫Use Case - interaction between system and its environment ▫Communication - dynamic 
+  P8: Class Diagrams • Class Diagrams show the kinds of objects in a system and the static relationships between them • Classes ▫Attributes ▫Operations • Relationships ▫Association Aggregation Composition ▫Generalization ▫De
+  P9: Classes Class Name PSC292 Engineering Design Project
+  P10: Classes Class Name - attrName1 : type1 [n] = default + attrName2 : type2 [*] = default # attrName3 : type3 [n..m] = default - opName1(in param1 : type1, out param2 : type2) : returntype + opName2(inout param3 : type3): r
+  P11: Relationships: Association • Association is a structural relationship that specifies that objects of one class are connected to objects of another class. • If there is an association between class A and class B, you can 
+  P12: Relationships: Association • An arrowhead may be used to limit navigation to only one direction Order Customer PSC292 Engineering Design Project
+  P13: Relationships: Association • An association may be given a name and a direction arrow that indicates how to read the name Person Company works for PSC292 Engineering Design Project
+  P14: Relationships: Association • Each end of an association may be given a "role name", indicating the role played by that class in the association (this is different than naming the association itself) Person Company employ
+  P15: Relationships: Association • Each end of an association may be given a "multiplicity" • The multiplicity at one end indicates how many objects of that type are connected to each individual object at the other end ▫A Comp
+  P16: Relationships: Association • Different ways to specify a multiplicity ▫A constant number (example: 3) ▫An asterisk * means any number (zero or more) ▫N..M specifies a range (example: 1..*) PSC292 Engineering Design Proje
+  P17: Relationships: Aggregation • Aggregation is a special kind of association that represents a "whole/part" relationship • The end with the diamond is the whole • The end without the diamond is the part PSC292 Engineering D
+  P18: Relationships: Composition • Like Aggregation, Composition represents a "whole/part" relationship • Composition is used when the part does not exist independently from the whole • For example, Department does not exist i
+  P19: Relationships: Generalization • Used to represent an "is-a" relationship between two classes ▫a Dog "is-a" Animal ▫a Truck "is-a" Vehicle • Used to show inheritance relationships in software models • Subclass inherits at
+  P20: Relationships: Dependency • Class A depends on class B if A "uses" B • Common "uses" relationships ▫Operation on A has parameter of type B ▫Operation on A has return value of type B ▫Operation on A has a local variable o
+  P21: Class Diagram Example +floor : float +direction : Direction Elevator +NONE +UP +DOWN «enumeration» Direction Building 1 1..* +number : int Floor 1 1..* +Push() +illuminated : bool Button +floorNumber : int Elevator Butto
+  P22: Class Diagram Example Source: Booch et. al., The UML User Guide PSC292 Engineering Design Project
+  P23: PACKAGE PSC292 Engineering Design Project
+=== media_1797783550901_08d69738.pdf (2 pages) ===
+  P1: Non Functional Requirements ACCESS SECURITY The extent to which the system is safeguarded against deliberate and intrusive faults from internal and external sources. a. Employees shall be forced to change their password 
+  P2: Non Functional Requirements Examples a. The Automated Teller Machine (ATM) probability of failure on demand (POFOD) shall be 0.001 (1 out of 1000) when reading the magnetic stripe data on an undamaged card. USABILITY The
+=== media_1797783550922_084d64f7.pdf (30 pages) ===
+  P1: Analysis Modelling Slide Set - 6 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: 2 Why Analysis Modeling ? • Provides the first technical representation of a system • Is easy to understand and maintain • Deals with the problem of size by partitioning the system • Uses graphics whenever possible • Dif
+  P3: Requirements Analysis
+  P4: 4 Purpose • Specifies the software's operational characteristics • Indicates the software's interfaces with other system elements • Establishes constraints that the software must meet • Provides the software designer wit
+  P5: Who Carries Out Requirements Analysis and Specification? • The person who undertakes requirements analysis and specification: – Known as systems analyst: – Collects data pertaining to the product – Analyzes collected dat
+  P6: 6 A Set of Models • Flow-oriented modeling – provides an indication of how data objects are transformed by a set of processing functions • Scenario-based modeling – represents the system from the user's point of view • C
+  P7: 7 Elements of the Analysis Model Use case text Use case diagrams Activity diagrams Swim lane diagrams Scenario-based modeling Class diagrams Analysis packages CRC models Collaboration diagrams Class-based modeling Data s
+  P8: 8 Analysis Modeling Approaches • Structured analysis – Considers data and the processes that transform the data as separate entities – Data is modeled in terms of only attributes and relationships (but no operations) – P
+  P9: Flow-oriented Modeling
+  P10: 10 Data Modeling • Identify the following items – Data objects (Entities) – Data attributes – Relationships – Cardinality (number of occurrences)
+  P11: 11 Data Flow and Control Flow • Data Flow Diagram – Depicts how input is transformed into output as data objects move through a system • Process Specification – Describes data flow processing at the lowest level of refin
+  P12: 12 Diagram Layering and Process Refinement Context-level diagram Level 1 diagram Process Specification
+  P13: Scenario-based Modeling
+  P14: 14 Writing Use Cases • It is effective to use the first person “I” to describe how the actor interacts with the software • Format of the text part of a use case (See examples in Pressman textbook on pp. 188-189) Use-case
+  P15: 15 Example Use Case Diagram Make automated menu selections Order food and drink Pay for food and drink Notify customer that food and drink are ready Customer Cook Cashier Expert
+  P16: 16 Activity Diagrams • Supplements the use case by providing a graphical representation of the flow of interaction within a specific scenario • Uses flowchart-like symbols – Rounded rectangle - represent a specific syste
+  P17: 17 Example Activity Diagram Set counter = positive n Set accumulator = initial value n > 1 Set accumulator = accumulator * n Set n = n - 1 (n mod 5) == 0 Display accumulator value Return accumulator value T F T F
+  P18: Class-based Modeling
+  P19: 19 Identifying Analysis Classes 1) Classes are determined by underlining each noun or noun clause 2) A class should NOT have an imperative procedural name (i.e., a verb) (More on next slide) • General classifications for
+  P20: 20 Defining Attributes of a Class • Attributes of a class are those nouns from the grammatical parse that reasonably belong to a class • Attributes hold the values that describe the current properties or state of a class
+  P21: 21 Defining Operations of a Class • Operations define the behavior of an object • Four categories of operations – Operations that manipulate data in some way to change the state of an object (e.g., add, delete, modify) –
+  P22: 22 Example Class Box Component + componentID - telephoneNumber - componentStatus - delayTime - masterPassword - numberOfTries + program() + display() + reset() + query() - modify() + call() Class Name Attributes Operatio
+  P23: 23 Association, Generalization and Dependency (Ref: Fowler) • Association – Represented by a solid line between two classes directed from the source class to the target class – Used for representing (i.e., pointing to) o
+  P24: 24 Example Class Diagram 1..n Production Manager Auditor Record Keeper Report Generator Transaction Processor Account Accounts Payable Accounts Receivable Input Verifier Error Log Input Handler Local File Handler Remote 
+  P25: Behavioral Modeling
+  P26: 26 Creating a Behavioral Model 1) Identify events found within the use cases and implied by the attributes in the class diagrams 2) Build a state diagram for each class, and if useful, for the whole software system
+  P27: 27 Identifying Events in Use Cases • An event occurs whenever an actor and the system exchange information • Some events have an explicit impact on the flow of control, while others do not
+  P28: 28 Building a State Diagram • A state is represented by a rounded rectangle • A transition (i.e., event) is represented by a labeled arrow leading from one state to another – Syntax: trigger-signature [guard]/activity
+  P29: 29 Example State Diagram Empty Stack Partially Filled Stack Full Stack push [n = 0] pop [n = 1] push [n - 1 = max] push [n – 2 < max] pop [n > 1] pop [n = max] pop / set n to 0; return error push / set n to max; return e
+  P30: 30 Summary: Elements of the Analysis Model Use case text Use case diagrams Activity diagrams Swim lane diagrams Scenario-based modeling Class diagrams Analysis packages CRC models Collaboration diagrams Class-based model
+=== media_1797783550934_a3154d9e.pdf (26 pages) ===
+  P1: Introduction to Software Engineering Slide Set - 2 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: What is software engineering? Software engineering is an engineering discipline which is concerned with all aspects of software production Software engineers should – adopt a systematic and organised approach to their wo
+  P3: SE history • SE introduced first in 1968 – conference about “software crisis” when the introduction of third generation computer hardware led more complex software systems then before • Early approaches based on informal
+  P4: Why Software Engineering? • Software development is hard ! • Important to distinguish “easy” systems (one developer, one user, experimental use only) from “hard” systems (multiple developers, multiple users, products) • 
+  P5: Why Software Engineering ? • The problem is complexity • Many sources, but size is key: – UNIX contains 4 million lines of code – Windows 2000 contains 108 lines of code Software engineering is about managing this comple
+  P6: THE EVOLVING ROLE OF SOFTWARE • Today, software takes on a dual role. • It is a product and, at the same time, the vehicle for delivering a product. • As a product, it delivers the computing potential embodied by compute
+  P7: What are the attributes of good software? • Maintainability – Software must evolve to meet changing needs • Dependability – Software must be trustworthy • Efficiency – Software should not make wasteful use of system reso
+  P8: What are the costs of software engineering? • Roughly 60% of costs are development costs, 40% are testing costs. For custom software, evolution costs often exceed development costs • Costs vary depending on the type of s
+  P9: Software Characteristics • To gain an understanding of software (and ultimately an understanding of software engineering) • it is important to examine the characteristics of software that make it different from other thi
+  P10: Software is developed or engineered, it is not manufactured in the classical sense. • Although some similarities exist between software development and hardware manufacture • the two activities are fundamentally differen
+  P11: • Both activities are dependent on people. • but the relationship between people applied and work accomplished is entirely different • Software costs are concentrated in engineering. • This means that software projects c
+  P12: Software doesn't "wear out." Failure curve for hardware
+  P13: • Figure depicts failure rate as a function of time for hardware. • The relationship, often called the "bathtub curve," indicates that hardware exhibits relatively high failure rates early in its life • these failures ar
+  P14: • hardware components suffer from the cumulative affects of dust, vibration, abuse, temperature extremes, and many other environmental maladies. • Stated simply, the hardware begins to wear out.
+  P15: • Software is not susceptible to the environmental maladies that cause hardware to wear out. • In theory, therefore, the failure rate curve for software should take the form of the “idealized curve” • Undiscovered defect
+  P16: 
+  P17: • Another aspect of wear illustrates the difference between hardware and software. • When a hardware component wears out, it is replaced by a spare part. • There are no software spare parts. • Every software failure indi
+  P18: Software Engineering Body of Knowledge Source: http://www.sei.cmu.edu/pub/documents/99.reports/pdf/99tr004.pdf
+  P19: Software Applications System software • System software is a collection of programs written to service other programs. • Some system software (e.g., compilers, editors, and file management utilities) • Other systems appl
+  P20: Real-time software. • Software that monitors/analyzes/controls real-world events as they occur is called real time. • Elements of real-time software include a data gathering component that collects and formats informatio
+  P21: Business software. • Business information processing is the largest single software application area. • Discrete "systems" (e.g., payroll, accounts receivable/payable, inventory) have evolved into management information 
+  P22: Engineering and scientific software. • Engineering and scientific software have been characterized by "number crunching" algorithms. • Applications range from astronomy to volcanology, from automotive stress analysis to 
+  P23: Embedded software • Intelligent products have become commonplace in nearly every consumer and industrial market. • Embedded software resides in read-only memory and is used to control products and systems for the consume
+  P24: Personal computer software • The personal computer software market has burgeoned over the past two decades. • Word processing, spreadsheets, computer graphics, multimedia, entertainment, database management, personal and
+  P25: Web-based software • The Web pages retrieved by a browser are software that incorporates executable instructions • (e.g., CGI, HTML, Perl, or Java), and data (e.g., hypertext and a variety of visual and audio formats). •
+  P26: Artificial intelligence software. • Artificial Intelligence (AI) software makes use of non-numerical algorithms to solve complex problems that are not amenable to computation or straightforward analysis. • Expert systems
+=== media_1797783550963_979b1504.pdf (29 pages) ===
+  P1: Requirement Gathering Slide Set - 5 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: Requirements Gathering ( 7 Step Model ) Requirements Management Validation Inception Elicitation Elaboration Negotiation Specification
+  P3: 3 Inception Task • During inception, the requirements engineer asks a set of questions to establish… – A basic understanding of the problem – The people who want a solution – The nature of the solution that is desired – 
+  P4: 4 The First Set of Questions • Who is behind the request for this work? • Who will use the solution? • What will be the economic benefit of a successful solution? • Is there another source for the solution that you need?
+  P5: Requirements Gathering (Elicitation) Requirements Management Validation Inception Elicitation Elaboration Negotiation Specification
+  P6: 6 Elicitation Task • Eliciting requirements is difficult because of – Problems of scope in identifying the boundaries of the system or specifying too much technical detail rather than overall system objectives – Problems
+  P7: These courseware materials are to be used in conjunction with Software Engineering: A Practitioner’s Approach, 6/e and are provided with permission by R.S. 7 Eliciting Requirements Use QFD to prioritize requirem ents inf
+  P8: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009). Slides copyright 2009 by Roger Pressman. Quality Function Deployment (QFD) • Function deployment determines
+  P9: 
+  P10: 10 Elicitation Work Products • A statement of need and feasibility • A bounded statement of scope for the system or product • A list of customers, users, and other stakeholders who participated in requirements elicitatio
+  P11: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009). Slides copyright 2009 by Roger Pressman. Use-Cases • A collection of user scenarios that describe the threa
+  P12: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009). Slides copyright 2009 by Roger Pressman. Use-Case Diagram homeow ner Arms/ disarms syst em Accesses syst em
+  P13: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009). Slides copyright 2009 by Roger Pressman. Building the Analysis Model • Elements of the analysis model – Sce
+  P14: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009). Slides copyright 2009 by Roger Pressman. Class Diagram Sensor name/id type location area characteristics id
+  P15: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009). Slides copyright 2009 by Roger Pressman. State Diagram Reading Command s System status = “ready” Display ms
+  P16: Requirements Gathering (Elaboration) Requirements Management Validation Inception Elicitation Elaboration Negotiation Specification
+  P17: 17 Elaboration Task • During elaboration, the software engineer takes the information obtained during inception and elicitation and begins to expand and refine it • Elaboration focuses on developing a refined technical m
+  P18: Requirements Gathering (Negotiation) Requirements Management Validation Inception Elicitation Elaboration Negotiation Specification
+  P19: 19 Negotiation Task • During negotiation, the software engineer reconciles the conflicts between what the customer wants and what can be achieved given limited business resources • Requirements are ranked (i.e., prioriti
+  P20: 20 The Art of Negotiation • Recognize that it is not competition • Map out a strategy • Listen actively • Focus on the other party’s interests • Don’t let it get personal • Be creative • Be ready to commit
+  P21: Requirements Gathering (Specification) Requirements Management Validation Inception Elicitation Elaboration Negotiation Specification
+  P22: 22 Specification Task • A specification is the final work product produced by the requirements engineer • It is normally in the form of a software requirements specification • It serves as the foundation for subsequent s
+  P23: 23 Typical Contents of a Software Requirements Specification • Requirements – Required states and modes – Software requirements grouped by capabilities (i.e., functions, objects) – Software external interface requirement
+  P24: Requirements Gathering (Validation) Requirements Management Validation Elicitation Elaboration Negotiation Specification Inception
+  P25: 25 Validation Task • During validation, the work products produced as a result of requirements engineering are assessed for quality • The specification is examined to ensure that – all software requirements have been sta
+  P26: 26 Questions to ask when Validating Requirements • Is each requirement consistent with the overall objective for the system/product? • Have all requirements been specified at the proper level of abstraction? That is, do 
+  P27: 27 Questions to ask when Validating Requirements (continued) • Do any requirements conflict with other requirements? • Is each requirement achievable in the technical environment that will house the system or product? • 
+  P28: Requirements Gathering (Requirement Management) Requirements Management Validation Inception Elicitation Elaboration Negotiation Specification
+  P29: 29 Requirements Management Task • During requirements management, the project team performs a set of activities to identify, control, and track requirements and changes to the requirements at any time as the project proc
+=== media_1797783550985_e3b5a2b8.pdf (19 pages) ===
+  P1: UML Diagrams Slide Set - 9 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: Sequence diagram • Sequence diagrams demonstrate the behavior of objects in a use case by describing the objects and the messages they pass. • Interaction: describes a collection of communications between instances, incl
+  P3: Sequence Diagram • A sequence diagram is an interaction diagram that emphasizes the time ordering of messages. • Sequence diagram shows a set of objects and the messages sent and received by those objects. • The objects 
+  P4: Interaction Diagrams
+  P5: Collaboration Diagram • A collaboration diagram is an interaction diagram that emphasizes the structural organization of the objects that send and receive messages. • Collaboration diagram shows a set of objects, links a
+  P6: Different Kinds of Arrows
+  P7: Example – Sequence Diagram
+  P8: Sequence Diagram Example – Library Management System
+  P9: Collaboration Diagram Example – Library Management System
+  P10: Good Practice: CRC Card (Class Responsibility Collaborator) • Benefits: It is easy to describe how classes work by moving cards around; allows to quickly consider alternatives.
+  P11: State Chart • It represents how an object goes through different states till the end of any process. • It is based on the concept of finite state machines.
+  P12: State Chart Diagram – Elements of state chart diagram State Description Symbol Initial State A filled circle Final State: A filled circle inside a larger circle State Rectangle with rounded corners Transitions Arrow betw
+  P13: An Example of A State Chart Diagram Unprocessed Order Fulfilled Order Pending Order Accepted Order Rejected Order order received [reject] checked [accept] checked [some items not available] processed [all items available
+  P14: Component Diagram • Captures the physical structure of the implementation • Built as part of architectural specification • Purpose – Organize source code – Construct an executable release – Specify a physical database • 
+  P15: Component Diagram • Captures the physical structure of the implementation (code components) Components: • Executables • Library • Table • File • Document dependency
+  P16: Basic Notations of Component Diagram
+  P17: Example – Component Diagram
+  P18: Deployment Diagram • Captures the topology of a system’s hardware • It includes: a) Hardware associated to the system b) Connections between the hardware components.
+  P19: Deployment Diagram A piece of hardware
+=== media_1797783551010_4e073355.pdf (21 pages) ===
+  P1: Agile Development Slide Set - 13 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 2 The Manifesto for Agile Software Development “We are uncovering b
+  P3: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 3 What is “Agility”? Effective (rapid and adaptive) response to ch
+  P4: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 4 Agility and the Cost of Change
+  P5: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 5 An Agile Process Is driven by customer descriptions of what is r
+  P6: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 6 Agility Principles - I 1. Our highest priority is to satisfy the 
+  P7: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 7 Agility Principles - II 7. Working software is the primary measur
+  P8: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 8 Human Factors the process molds to the needs of the people and t
+  P9: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 9 Extreme Programming (XP) The most widely used agile process, ori
+  P10: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 10 Extreme Programming (XP)  XP Design Follows the KIS principle 
+  P11: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 11 Extreme Programming (XP)
+  P12: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 12 Scrum Originally proposed by Schwaber and Beedle Scrum—disting
+  P13: Applications of SCRUM Scrum is a widely-used, agile product development strategy—a collection of values, team roles, and rituals (defined below) used in combination to create iterative work products. Scrum began in the
+  P14: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 14 Scrum
+  P15: SCRUM Roles These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 15
+  P16: SCRUM Artifacts These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 16
+  P17: SCRUM Ceremonies(Meetings) These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 17
+  P18: User Stories A concise, written description of a piece of functionality that will be valuable to a user (or owner) of the software. A user Story card has 3 parts. These slides are designed to accompany Software Engineeri
+  P19: User Story Description As a [user role] I want to [goal] so I can [reason] For example: • As a registered user I want to log in so I can access subscriber-only content These slides are designed to accompany Software Engi
+  P20: User Story Example: Front of Card These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 20
+  P21: These slides are designed to accompany Software Engineering: A Practitioner’s Approach, 7/e (McGraw-Hill, 2009) Slides copyright 2009 by Roger Pressman. 21
+=== media_1797783551032_35ce4362.pdf (15 pages) ===
+  P1: Agile Requirements Introducing User Stories
+  P2: Key Principles for Agile Requirements • Active user involvement is imperative • Agile teams must be empowered to make decisions • Requirements emerge and evolve as software is developed • Agile requirements are ‘barely s
+  P3: Requirements are a Communication Problem • Written requirements – can be well thought through, reviewed and edited – provide a permanent record – are more easily shared with groups of people – time consuming to produce –
+  P4: A picture is worth a thousand words
+  P5: User Stories seek to combine the strengths of written and verbal communication, where possible supported by a picture.
+  P6: What is a User Story? A concise, written description of a piece of functionality that will be valuable to a user (or owner) of the software.
+  P7: User Story Cards have 3 parts 1. Card - A written description of the user story for planning purposes and as a reminder 2. Conversation - A section for capturing further information about the user story and details of an
+  P8: User Story Description As a [user role] I want to [goal] so I can [reason] For example: • As a registered user I want to log in so I can access subscriber-only content
+  P9: User Story Description • Who (user role) • What (goal) • Why (reason) – gives clarity as to why a feature is useful – can influence how a feature should function – can give you ideas for other useful features that suppor
+  P10: User Story Example: Front of Card
+  P11: User Story Example: Back of Card
+  P12: How detailed should a User Story be? Detailed enough for the team to start work from, and further details to be established and clarified at the time of development.
+  P13: INVEST in Good User Stories • Independent – User Stories should be as independent as possible. • Negotiable – User Stories are not a contract. They are not detailed specifications. They are reminders of features for the 
+  P14: User Stories Summary • User Stories combine written and verbal communications, supported with a picture where possible. • User Stories should describe features that are of value to the user, written in a user’s language.
+  P15: Writing Good User Stories http://www.agile-software- development.com/2008/04/writing-good-user-stories.html
+=== media_1797783551068_2175a7fe.pdf (38 pages) ===
+  P1: Introduction to UML Slide Set - 7 Organized & Presented By: Software Engineering Team, CSED TIET, Patiala
+  P2: Overview • What is Modeling? • What is UML? • Why UML? • Understanding the basics of UML • UML diagrams • UML Modeling tools
+  P3: Modeling • Models are abstractions that portray the essentials of a complex problem or structure by filtering out nonessential details. • Describing a system at a high level of abstraction – A model of the system – Used 
+  P4: What is UML? • UML stands for “Unified Modeling Language” • It is an industry-standard graphical language for specifying, visualizing, constructing, and documenting the artifacts of an object-oriented system under develo
+  P5: Why UML for Modeling • Use graphical notation to communicate more clearly than natural language (imprecise) and code(too detailed). • Help acquire an overall view of a system. • UML is not dependent on any one language o
+  P6: History of the UML • In 1990s, many different methodologies, along with their own set of notations, were introduced to the market – Object Modeling Technique (OMT) (James Rumbaugh) – Grady Booch – Object-oriented softwar
+  P7: Source: slideplayer.com
+  P8: UML Diagrams • Use case diagram • Activity diagram • Class diagram • Sequence diagram • Collaboration diagram • State diagram • Object diagram After MST • Component diagram • Deployment diagram MST
+  P9: • A use case diagram establish the capability of the system as a whole. • Components of use case diagram: Actor Use case System boundary Relationship Actor relationship • Semantic of the components is followed. 9 What is
+  P10: What is an actor? • An actor is some one or something that must interact with the system under development • UML notation for actor is stickman, shown below. 10 ACTOR: Customer Manager Cashier
+  P11: More about an actor: • It is role a user plays with respect to system. • Actors are not part of the system they represent anyone or anything that must interact with the system. • Actors carry out use cases and a single a
+  P12: Contd… • Those are responsible for its use and maintain as well as other systems that interact with the developed system. • An actor may - input information to the system. - receive information from the system. - input t
+  P13: How do we find the actor? • Ask following questions to find the actors: – Who uses the system? – Who installs the system? – Who Starts up the system? – What other systems use this system? – Who gets the information from 
+  P14: 4-Categories of an actor: • Primary Actor : Who uses the main system functions. • Secondary Actor: Who takes care of administration & maintenance. • External h/w : The h/w devices which are part of application domain and
+  P15: What is USE case? • A use case is a pattern of behavior, the system exhibits • Each use case is a sequence of related transactions performed by an actor and the system in dialogue. • USE CASE is dialogue between an actor
+  P16: What is System Boundary? • It is shown as a rectangle. • It helps to identify what is external verses internal, and what the responsibilities of the system are. • The external environment is represented only by actors. 1
+  P17: • Relationship between two use cases is refereed as either include or extends. <<includes>> Arrow is towards secondary use case • Multiple use cases share a piece of same functionality. • This functionality is placed in 
+  P18: <<extends>> Arrow is towards primary use case • It is used to show optional behavior, which is required only under certain condition. • e.g. Order and Rush Order: Rush Order is a special/optional case of order. • Here Or
+  P19: Generalisation • Actors and use cases can be generalised, showing that one is simply a special case of the other – This is like inheritance in object-oriented design – Suppose that to borrow a CD, users must have additio
+  P20: 20 USE CASE Diagram for Withdraw Cash Balance status report Withdraw cash Validation <<includes>> Customer Clerk Manager <<extends>> ATM DB
+  P21: For withdrawal of cash: • 1.(SR) The ATM asks the user to insert a card. • 2.(AA) The user inserts a cash card. • 3.(SR) The ATM accepts the card and reads its serial number. • 4.(SR) The ATM requests the password. • 5.(
+  P22: • 9.(SR)The ATM asks for the amount of cash; user enters Rs. 2500/- • 10.(SR)The ATM verifies that the amount of cash is within predefined policy limits and asks the bank, to process the transaction which eventually conf
+  P23: For withdrawal of cash use case: • 9. The ATM asks for the amount of cash; the user has change of mind and hits the “cancel”. 23 Alternative Flow of Events:
+  P24: For withdrawal of cash use case: • 3 Suspicious pattern of usage on the card. • 10 The machine is out of cash. • 11 Money gets stuck in the machine. 24 Exceptional Flow of Events:
+  P25: • Generic format for documenting the use case: - Pre condition: If any – Use case: Name of the case. – Actors : List of actors(external agents), indicating who initiates the use case. – Purpose : Intention of the use cas
+  P26: USE CASE Template Contd. • Typical Course of Events/ Successful Scenario/ Normal Scenario ACTOR ACTION(AA) : Numbered actions of the actor. SYSTEM RESPONSE(SR): Numbered description of system responses. SYSTEM ACTION(SA)
+  P27: Another Example – Library Management System Pls Note: Use <<extends>> instead of <<extend>> and <<includes>> instead of <<include>>
+  P28: Sample Use Case Template– Library Management System
+  P29: Activity diagrams • Activity diagrams are – a technique to describe procedural logic, business process & work flow – similar to flowcharts, but the latter does not support parallel behaviour – used to model a specific us
+  P30: Activity diagram notation • Action/Activity – Long rounded rectangle • Start/Initial State – unique with only one transition line • End State – not necessarily unique • Transition – Lines indicate sequential flow of acti
+  P31: Decision Points & Guards • Decision point : diamond – Single entry transition line – Multiple exit transition lines • each with Guard (condition) • exit lines must cover all eventualities • There could be a problem with 
+  P32: Merge Points • Merge : diamond – Are used to indicate a merge after a decision – Multiple entry, single exit – In UML1, more than one transition line canenter an activity. – In UML2 (and in this module), use merge diamon
+  P33: Synchronisation • Sometimes certain action sequences can be done in parallel (synchronously, concurrently, simultaneously) • Fork – Shows start of concurrent actions – The thread within each exit can be executed at the s
+  P34: Example: Online Shopping -The fork shows that the collection slip can be printed at the same time as the items are being picked out and sent for collection. -The join shows that you can’t collect them until the slip has 
+  P35: Swimlanes / partitions • Useful to model activity's procedural flow of control between objects • Use vertical columns • Place object’s name at the top of the column • Place each action associated with an object in that o
+  P36: Example: Online Shopping Member Warehouse staff Till staff Fill in form Process order Collection slip printed Items picked Sent for collection Collect items [order ok] [Order cancelled] Process payment
+  P37: Example: Shopping in Argos Process order Item entered into computer Remove item [not in stock] [in stock] [all items processsed] [more items]
+  P38: Another Example of an Activity Diagram check student records Academic Section receive fees allot room receive fees allot hostel create hospital record conduct medical examination register in course Accounts Section Hoste
+=== media_1797783551104_f63d9858.pdf (27 pages) ===
+  P1: Chapter 2 ■Process Models Slide Set to accompany Software Engineering: A Practitioner’s Approach, 7/e by Roger S. Pressman Slides copyright © 1996, 2001, 2005, 2009 by Roger S. Pressman For non-profit educational use onl
+  P2: A Layered Technology Software Engineering a “quality” focus process model methods tools These courseware materials are to be used in conjunction with Software Engineering: A Practitioner’s Approach, 6/e and are provided 
+  P3: A Generic Process Model
+  P4: A Process Framework Process framework Framework activities work tasks work products milestones & deliverables QA checkpoints Umbrella Activities These courseware materials are to be used in conjunction with Software Engi
+  P5: Framework Activities ■Communication ■Planning ■Modeling ■Analysis of requirements ■Design ■Construction ■Code generation ■Testing ■Deployment These courseware materials are to be used in conjunction with Software Enginee
+  P6: Umbrella Activities ■Software project management ■Formal technical reviews ■Software quality assurance ■Software configuration management ■Work product preparation and production ■Reusability management ■Measurement ■Ris
+  P7: Process Flow
+  P8: Identifying a Task Set ■A task set defines the actual work to be done to accomplish the objectives of a software engineering action. ■A list of the task to be accomplished ■A list of the work products to be produced ■A l
+  P9: Process Assessment and Improvement ■ Standard CMMI Assessment Method for Process Improvement (SCAMPI) — provides a five step process assessment model that incorporates five phases: initiating, diagnosing, establishing, a
+  P10: Software life cycle Series of identifiable stages that a software product undergoes during its life time: • Feasibility study • Requirements analysis and specification, • Design, • Coding, • Testing • maintenance.
+  P11: Software Life Cycle ▪identifies all the activities required for product development, ▪establishes a precedence ordering among the different activities, ▪Divides life cycle into phases.
+  P12: Life Cycle Model is Adhered to, ■the project manager can at any time fairly accurately tell, • at which stage (e.g., design, code, test, etc. ) of the project is. ■Otherwise, it becomes very difficult to track the progre
+  P13: Attention to Specific models ■Classical waterfall model ■Iterative waterfall, ■Evolutionary, ■Prototyping, and ■Spiral model
+  P14: The Waterfall Model
+  P15: The V-Model
+  P16: The Incremental Model
+  P17: The RAD Model
+  P18: Evolutionary Models: Prototyping Construction of prototype communication Quick plan Modeling Quick design Construction of prototype Deployment delivery & feedback
+  P19: Evolutionary Models: The Spiral
+  P20: Iterative vs Incremental Model Source: Scrum Guide 6; 7 at slideshare.net
+  P21: Evolutionary Models: Concurrent
+  P22: Still Other Process Models ■Component based development—the process to apply when reuse is a development objective ■Formal methods—emphasizes the mathematical specification of requirements ■AOSD—provides a process and me
+  P23: The Unified Process (UP) inception elaboration
+  P24: UP Phases
+  P25: UP Work Products
+  P26: Agile ■https://www.youtube.com/watch?v=yagk8a5w_4U ■Scrum https://www.youtube.com/watch?v=WxiuE-1ujCM
+  P27: Video Links ■Waterfall Model https://www.youtube.com/watch?v=Y_A0E1ToC_I ■Prototyping Model https://www.youtube.com/watch?v=dlxxXF0wrdc https://www.youtube.com/watch?v=v8WzC5bCqY0 ■Spiral Model https://www.youtube.com/wa
+=== media_1797783551130_2f56690e.pdf (26 pages) ===
+  P1: Process Modeling and Data Flow Diagrams Organised by Software Engineering Team CSED
+  P2: •UCS503- Software Engineering
+  P3: Learning Objectives Understand the logical modeling of processes through studying data flow diagrams How to draw data flow diagrams using rules and guidelines How to decompose data flow diagrams into lower-level diagr
+  P4: Process Modeling • Modeling a system’s process – Utilize information gathered during requirements determination – Structure of the data is also modeled in addition to the processes • Graphically represent the processes t
+  P5: Process Modeling: Deliverables and Outcomes • Set of coherent, interrelated data flow diagrams • Context data flow diagram (DFD) – Scope of system • DFDs of current system – Enables analysts to understand current system 
+  P6: Data Flow Diagramming Mechanics • Drawn as an arrow • Depicts data that are in motion and moving as a unit from one place to another in the system. • Select a meaningful name to represent the data •UCS503- Software Engin
+  P7: Data Flow Diagramming Mechanics: Data Store • Drawn as two horizontal parallel lines • Depicts data at rest • May represent data in – File folder – Computer-based file – Notebook • The name of the store as well as the nu
+  P8: Data Flow Diagramming Mechanics: Process • Drawn as a circle • Depicts work or action performed on data so that they are transformed, stored or distributed • Number of process as well as name are recorded •UCS503- Softwa
+  P9: Data Flow Diagramming Mechanics: Source/Sink • Drawn as a square symbol • Depicts the origin and/or destination of the data • Sometimes referred to as an external entity • Because they are external, many characteristics 
+  P10: Data Flow Diagramming Definitions: Context Diagram A data flow diagram (DFD) of the scope of an organizational system that shows the • system boundaries • external entities that interact with the system and • the major i
+  P11: Data Flow Diagramming Definitions: Level-1 Diagram A data flow diagrams (DFD) that represents system’s major processes data flows data stores at a higher level •UCS503- Software Engineering Coupled Decoupled
+  P12: Decomposition of DFDs • Functional decomposition – Act of going from one single system to many component processes – Repetitive procedure – Lowest level is called a primitive DFD • Level-N Diagrams – A DFD that is the re
+  P13: Decomposition of DFDs •UCS503- Software Engineering
+  P14: Decomposition of DFDs •UCS503- Software Engineering
+  P15: Balancing DFDs • When decomposing a DFD, you must conserve inputs to and outputs from a process at the next level of decomposition • This is called balancing • Example: King’s Burgers – One input to the system • Customer
+  P16: Balancing DFDs • Here we have the same inputs and output, that is no new inputs or outputs have been introduced • We can say that the context diagram and level-1 DFD are balanced •UCS503- Software Engineering
+  P17: Balancing DFDs: An unbalanced example • In context diagram, we have one input to the system, A and one output, B •UCS503- Software Engineering • Level 1 diagram has one additional data flow, C
+  P18: Data Flow Diagramming Rules • Inputs to a process are always different than outputs •UCS503- Software Engineering Basic rules that apply to all DFDs • Objects always have a unique name – In order to keep the diagram uncl
+  P19: Data Flow Diagramming Rules: Process A. No process can have only outputs (a miracle) •UCS503- Software Engineering B. No process can have only inputs (black hole) C. A process has a verb phrase label (except for context 
+  P20: Data Flow Diagramming Rules: Data Store D. Data cannot be moved from one store to another. •UCS503- Software Engineering G. Data store has a noun phrase label F. Data cannot move directly from a data store to a data sink
+  P21: Data Flow Diagramming Rules: Source/Sink H. Data cannot move directly from a source to a sink •UCS503- Software Engineering I. A source/sink has a noun phrase label
+  P22: Data Flow Diagramming Rules: Data Flow J. A data flow has only one direction of flow between symbols. •UCS503- Software Engineering K. A fork means that exactly the same data go from a common location to two or more proc
+  P23: Data Flow Diagramming Rules: Data Flow (Continued) L. A join means that exactly the same data come from any two or more different processes, data stores or sources/sinks to a common location •UCS503- Software Engineering
+  P24: DFD Errors: Representing process as sink/source •UCS503- Software Engineering
+  P25: Data Flow Diagramming Rules: Advanced Rules Q. A composite data flow on one level can be split into component data flows at the next level, BUT no new data can be added and all data in the composite must be accounted for
+  P26: Data Flow Diagramming Rules: Advanced Rules •UCS503- Software Engineering R. The inputs to a process must be sufficient to produce the outputs from the process. S. At the lowest level of DFDs, new data flows may be added
+=== media_1797783551166_0eed70ec.pdf (23 pages) ===
+  P1: Project Planning and Function Points Slide Set - 16 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: 2 UCS503 Software Engineering
+  P3: 3 UCS503 Software Engineering
+  P4: 4 UCS503 Software Engineering
+  P5: 5 UCS503 Software Engineering
+  P6: 6 UCS503 Software Engineering
+  P7: 7 UCS503 Software Engineering
+  P8: 8 UCS503 Software Engineering
+  P9: 9 UCS503 Software Engineering
+  P10: 10 UCS503 Software Engineering
+  P11: 11 UCS503 Software Engineering
+  P12: 12 UCS503 Software Engineering
+  P13: 13 UCS503 Software Engineering
+  P14: 14 UCS503 Software Engineering
+  P15: 15 UCS503 Software Engineering
+  P16: Example1 16 UCS503 Software Engineering
+  P17: Contd. 17 UCS503 Software Engineering
+  P18: Example 2 18 UCS503 Software Engineering
+  P19: Contd. 19 UCS503 Software Engineering
+  P20: Example 3 20 UCS503 Software Engineering
+  P21: 21 UCS503 Software Engineering
+  P22: 22 UCS503 Software Engineering
+  P23: Contd. 23 UCS503 Software Engineering
+=== media_1797783551208_fd644672.pdf (28 pages) ===
+  P1: Requirements Engineering Slide Set - 4 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: Software Requirements
+  P3: Software Requirements Descriptions and specifications of a system Objectives:  To introduce the concepts of user and system requirements  To describe functional / non-functional requirements  To explain two techniques
+  P4: Requirements engineering Requirements engineering is the process of establishing the services that the customer requires from a system the constraints under which it operates and is developed Requirements The descripti
+  P5: What is a requirement? • It may range from a high-level abstract statement of a service or of a system constraint to a detailed mathematical functional specification • Types of Requirements: • User requirements • Stateme
+  P6: Requirements readers Client managers System end-users Client engineers Contractor managers System architects System end-users Client engineers System architects Software developers Client engineers (perhaps) System archi
+  P7: Functional and non-functional requirements • Functional requirements • Statements of services the system should provide, how the system should react to particular inputs and how the system should behave in particular sit
+  P8: Functional Requirements Describe functionality or system services • Depend on the type of software, expected users and the type of system where the software is used • Functional user requirements may be high-level statem
+  P9: Examples of functional requirements • The user shall be able to search either all of the initial set of databases or select a subset from it. • The system shall provide appropriate viewers for the user to read documents 
+  P10: Requirements imprecision • Problems arise when requirements are not precisely stated • Ambiguous requirements may be interpreted in different ways by developers and users
+  P11: Requirements completeness and consistency • In principle, requirements should be both complete and consistent Complete • They should include descriptions of all facilities required Consistent • There should be no conflic
+  P12: Non-functional requirements Define system properties and constraints e.g. reliability, response time and storage requirements. Constraints are I/O device capability, system representations, etc. • Process requirements ma
+  P13: Non-functional classifications • Product requirements • Requirements which specify that the delivered product must behave in a particular way e.g. execution speed, reliability, etc. • Organisational requirements • Requir
+  P14: Non-functional requirement types Performance requirements Space requirements Usability requirements Efficiency requirements Reliability requirements Portability requirements Interoperability requirements Ethical requirem
+  P15: Goals and requirements • Non-functional requirements may be very difficult to state precisely and imprecise requirements may be difficult to verify. • Goal • A general intention of the user such as ease of use • Verifiab
+  P16: Examples • A system goal • The system should be easy to use by experienced controllers and should be organised in such a way that user errors are minimised. • A verifiable non-functional requirement • Experienced control
+  P17: Non Functional Requirements Measures Property Measure Speed Processed transactions/second User/Event response time Screen refresh time Size K Bytes Number of RAM chips Ease of use Training time Number of help frames Reli
+  P18: Requirements interaction • Conflicts between different non-functional requirements are common in complex systems • Spacecraft system • To minimise weight, the number of separate chips in the system should be minimised • 
+  P19: Domain requirements • Derived from the application domain and describe system characteristics and features that reflect the domain • May be new functional requirements, constraints on existing requirements or define spec
+  P20: Domain requirements problems • Understandability • Requirements are expressed in the language of the application domain • This is often not understood by software engineers developing the system • Implicitness (from the 
+  P21: User requirements • Should describe functional and non-functional requirements so that they are understandable by system users who don’t have detailed technical domain knowledge • User requirements are defined using natu
+  P22: Problems with natural language • Lack of clarity • Precision is difficult without making the document difficult to read • Requirements confusion • Functional and non-functional requirements tend to be mixed-up • Requirem
+  P23: Guidelines for writing requirements • Invent a standard format and use it for all requirements • Use language in a consistent way. Use shall for mandatory requirements, should for desirable requirements • Use text highli
+  P24: Requirements and design • In principle, requirements should state what the system should do and the design should describe how it does this • In practice, requirements and design are inseparable • A system architecture m
+  P25: Problems with NL specification • Ambiguity • The readers and writers of the requirement must interpret the same words in the same way. NL is naturally ambiguous so this is very difficult • Over-flexibility • The same thi
+  P26: Alternatives in addition to NL specification
+  P27: Users of a requirements document U s e t he r e q ui r e m e n t s to d ev e lo p v a l id a ti o n te s ts f o r t he s y s te m U s e t he r e q ui r e m e n t s d oc u m e n t to pl a n a bi d f or t he s y s te m a n
+  P28: Video Link – Functional vs Non-Functional Requirements https://www.youtube.com/watch?v=NE1_cAWzQLM
+=== media_1797783551274_43098244.pdf (3 pages) ===
+  P1: Case Study- Usecase Diagram MedOnline Medicine Delivery emerged as a response to the growing demand for online medicine delivery platforms. MedOnline developed a user-friendly mobile application available on both Android
+  P2: !
+  P3: The inventory clerk verifies of stock level. Through the audit by the Inventory Clerk actor, the warehouse becomes ready to receive any goods. If there is a lack of inventory in the warehouse, the Inventory Clerk request
+=== media_1797783551350_fdeaa0eb.pdf (55 pages) ===
+  P1: UCS503 Software Engineering Slide Set - 1 Organized & Presented By: Software Engineering Team CSED TIET, Patiala
+  P2: Course Syllabus UCS503 SOFTWARE ENGINEERING L: T: P :Cr 3 : 0 : 2 : 4 Software Engineering and Processes: Introduction to Software Engineering, Software Evolution, Software Characteristics, Software Crisis: Problem and C
+  P3: Text Books (author, title, publisher and year) • Text Books • Pressman S. R. and Maxim R. B., Software Engineering, A Practitioner’s Approach, McGraw Hill International (2015) 7th Edition. • Sommerville I., Software Engi
+  P4: Course Learning Outcomes • Analyze software development process models, including agile models and traditional models like waterfall. • Demonstrate the use of software life cycle through requirements gathering, choice of
+  P5: Marking Scheme Evaluation Elements Marks MST 30 Lab Assignments (Lab1+Lab2) 25 EST 45 Total 100
+  P6: • Identify the scope and necessity of software engineering. • Identify the causes and solutions for software crisis. • Discussion on Software Myths. • Differentiate a program from a software product. Lecture Objectives
+  P7: Introduction to Software Engineering Computer Science Software Engineering theory fundamentals  the practicalities of developing projects  delivering useful software
+  P8: Importance of Software Engineering Capstone Project Data Structures and Algorithms Programming Software Project Management SOFTWARE ENGINEERING Database Management System Data Structures and Algorithms Programming Comput
+  P9: • Software engineering is an engineering approach for software development. • A small program can be written without using software engineering principles. • But if one wants to develop a large software product, then sof
+  P10: Example: Building a wall • Can be built with minimum knowledge • Much expertise not required
+  P11: Constructing a Multi-storeyed Building requisite knowledge about the strength of materials, testing, planning, architectural design
+  P12: 
+  P13: • Without using software engineering principles, it would be difficult to develop large programs. In industry, it is usually needed to develop large programs to accommodate multiple functions. • A problem with developing
+  P14: Complexity, Effort and Time taken to Develop Size Fig. 1.1: Increase in development time and effort with problem size Contd...
+  P15: • For example , a program of size 1,000 Lines of Code (LOC) has some complexity. • So, a program with 10,000 LOC is not just 10 times more difficult to develop, but may as well turn out to be 100 times more difficult unl
+  P16: 
+  P17: Evolving Role of Software
+  P18: Evolving Role of Software…
+  P19: IBM Data Compilation (2001)
+  P20: Managers and Technical Persons are asked: Why does it take so long to get the program finished? Why are costs so high? Why cannot we find all errors before release? Why do we have difficulty in measuring progress of soft
+  P21: Large Problems Lack of adequate training in software Increasing skill shortage Low productivity improvements Factors Contributing to Software Crisis
+  P22: Some Software Failures https://www.youtube.com/watch?v=EMVBLg2MrLs
+  P23: Some Software Failures
+  P24: Some Software Failures…
+  P25: Some Software Failures…
+  P26: Some Software Failures…
+  P27: Some Software Failures…
+  P28: Some Software Failures…
+  P29: Some Software Failures… Financial Software Many companies have experienced failures in their accounting system due to faults in the software itself. The failures range from producing the wrong information to the whole sy
+  P30: Some Software Failures… Windows XP • Microsoft released Windows XP on October 25, 2001. • On the same day company posted 18 MB of compatibility patches on the website for bug fixes, compatibility updates, and enhancement
+  P31: The Worst Computer Bugs in History: Race conditions in Therac-25 https://www.youtube.com/watch?v=uEvu2PlDhO0
+  P32: What is Software? The product that software professionals build and then support over the long term. Software encompasses: (1) Instructions (computer programs) that when executed provide desired features, function and pe
+  P33: Documentation consists of different types of manuals are
+  P34: Documentation consists of different types of manuals are
+  P35: Software Products • Software product is defined as : Computer programs and associated documentation • Software products may be developed for a particular customer or may be developed for a general market
+  P36: Types of Software Products • Developed to be sold to a range of different customers • Sold on the open market to any customer who is able to buy them. • For Example: • Word processor – Word. • Spreadsheet – Excel. Generi
+  P37: Software Products • Software product is a product designated for the delivery to the user. Test Results People Plan Data Source Code/ Object Code Documenta tion Manuals
+  P38: Software Process • A set of activities whose goal is the development or evolution of software • Generic activities in all software processes are: • Specification - what the system should do and its development constraint
+  P39: Why its hard to improve software process • Lack of knowledge Several software developers aren't aware of best practices of industry. In fact best practices obtainable in literature aren't being used widespread in softwar
+  P40: Cont… • Wrong motivations The process enhancement initiatives are taken for wrong reasons like sometimes contractor is demanding achievement of CMM or occasionally senior management is directing the organization to achie
+  P41: Process Improvement Learning Curve A Learning Curve is a graph depicting relationship between learning and amount of effort. It's very difficult to climb steep curve or mountain and takes lots of efforts and time. “A Ste
+  P42: Software Characteristics • Software is developed It is not manufactured. It is not something that will automatically roll out of an assembly line. It ultimately depend on individual skill and creative ability • Software 
+  P43: Software Myths(Management Perspectives)
+  P44: Software Myths(Management Perspectives)
+  P45: Software Myths(Management Perspectives)
+  P46: Software Myths (Management Perspectives)
+  P47: Software Myths (Management Perspectives)
+  P48: Software Myths (Customer Perspectives)
+  P49: Software Myths (Customer Perspectives)
+  P50: Software Myths (Customer Perspectives)
+  P51: Software Myths (Developer Perspectives)
+  P52: Software Myths (Developer Perspectives)
+  P53: Software Myths (Developer Perspectives)
+  P54: Role of Management in Software Development To ensure that software products and software engineering services are delivered efficiently, effectively, and to the benefit of stakeholders. Factors(4 P’s) People Process Prod
+  P55: Role of Management in Software Development Based on Dependency

@@ -5,7 +5,9 @@ timestamp, and create a reproducible spike scenario for the attack dataset.
 """
 
 import argparse
+import hashlib
 import io
+import sys
 import time
 import zipfile
 from pathlib import Path
@@ -14,7 +16,12 @@ from urllib.request import Request, urlopen
 
 import pandas as pd
 import numpy as np
-import hashlib
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DATA_CACHE = REPO_ROOT / "data_cache"
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from params import nodes, start_date, end_date, RANDOM_SEED
 
 try:
@@ -25,8 +32,6 @@ except ImportError:
 CACHE_LMP = "cache_lmp.pkl"
 CACHE_AS  = "cache_as.pkl"
 OASIS_URL = "https://oasis.caiso.com/oasisapi/SingleZip"
-REPO_ROOT = Path(__file__).resolve().parents[1]
-DATA_CACHE = REPO_ROOT / "data_cache"
 
 
 def _oasis_csv(params):
@@ -198,13 +203,19 @@ def get_as_prices_data(start_date, end_date, chunk_days=15, sleep=12, retries=3)
     data on the notebook's shared datetime column.
     """
 
+    DATA_CACHE.mkdir(parents=True, exist_ok=True)
     start_iso = pd.Timestamp(start_date).strftime("%Y%m%d")
     end_iso = pd.Timestamp(end_date).strftime("%Y%m%d")
-    cache_key = f"cache_as_{start_iso}_{end_iso}.pkl"
+    cache_name = f"cache_as_{start_iso}_{end_iso}.pkl"
+    cache_key = DATA_CACHE / cache_name
+    legacy_key = REPO_ROOT / cache_name
 
-    if pd.io.common.file_exists(cache_key):
+    if cache_key.exists():
         print(f"[AS] Loading from cache: {cache_key}")
         return pd.read_pickle(cache_key)
+    if legacy_key.exists():
+        print(f"[AS] Loading from cache: {legacy_key}")
+        return pd.read_pickle(legacy_key)
     if gridstatus is None:
         raise RuntimeError(
             "Ancillary-service cache is unavailable and gridstatus is not installed. "
