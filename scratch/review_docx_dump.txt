@@ -1,0 +1,205 @@
+﻿================ Reviewer_desk.docx ================
+A reviewer is not checking only grammar; the reviewer is checking whether the research is important, novel, scientifically sound, and clearly presented.
+Example: Reviewing a Research Manuscript
+Scenario
+A researcher submits the paper:
+Title: "Machine Learning-Based Battery Fire Prediction for Electric Vehicles"
+Step 1: Why is this paper needed?
+As a reviewer, first ask:
+Problem
+EV batteries sometimes catch fire.
+Current BMS systems detect faults too late.
+Early fire prediction can save lives.
+Reviewer Question
+Is this problem important?
+Yes, because EV safety is a major concern.
+If the problem itself is not important, the paper may not be worth publishing.
+Step 2: Is there a Research Gap?
+The author writes:
+Existing Research
+Limitation
+Uses temperature sensors only
+Low prediction accuracy
+Uses voltage and current
+Cannot predict early
+Uses gas sensors
+Expensive
+The author proposes:
+Multi-sensor fusion (temperature + voltage + gas sensors + AI).
+Reviewer Question
+What is new compared to previous studies?
+✅ Clear novelty exists.
+If the author cannot explain what is new, the paper becomes weak.
+Step 3: Is the Methodology Clear?
+The author explains:
+100 battery cells tested
+5 sensors used
+Random Forest model developed
+80% training, 20% testing
+Reviewer Question
+Can another researcher repeat the experiment?
+✅ Yes → Good paper
+❌ No → Poor methodology
+Step 4: Are Results Convincing?
+The author reports:
+Method
+Accuracy
+Temperature Only
+85%
+Voltage + Current
+89%
+Proposed Method
+97%
+Reviewer Questions
+Are results better than existing methods?
+Is comparison fair?
+Are enough experiments performed?
+✅ If yes → Strong contribution
+Step 5: Are the Results Explained?
+Weak statement:
+"The proposed model achieved 97% accuracy."
+Strong statement:
+"The proposed model achieved 97% accuracy because gas emissions provide earlier indicators of thermal runaway than temperature measurements alone."
+Reviewer Question
+Does the author explain why the improvement occurred?
+✅ Good science explains reasons, not just numbers.
+Step 6: Are Limitations Mentioned?
+Good paper:
+"The study was conducted on NMC batteries only. Future work should validate the approach on LFP batteries."
+Reviewer Question
+Is the author honest about limitations?
+✅ Honest papers are more trustworthy.
+Step 7: Is the Paper Well Written?
+A reviewer checks:
+Introduction
+Why is the problem important?
+Literature Review
+What has already been done?
+Research Gap
+What is missing?
+Methodology
+How was the work done?
+Results
+What was found?
+Discussion
+Why did it happen?
+Conclusion
+What is the contribution?
+If any section is missing, the paper becomes difficult to review.
+Example Reviewer Comments
+Strong Review
+Strengths
+Addresses an important EV safety problem.
+Novel multi-sensor fusion approach.
+Comprehensive experimental validation.
+Significant performance improvement over existing methods.
+Suggestions
+Include more details on sensor calibration.
+Compare with deep learning models.
+Discuss computational complexity.
+Recommendation: Minor Revision
+Weak Paper Example
+Suppose the author writes:
+"We used AI for battery fire prediction and achieved good results."
+No dataset details.No comparison.No novelty.No explanation.
+Reviewer Comment
+Major Concerns
+Novelty is unclear.
+Methodology is insufficiently described.
+Experimental setup is not reproducible.
+No comparison with existing methods.
+Recommendation: Reject
+Simple Rule for Researchers
+Before submitting a paper, answer these six questions:
+Why is this problem important?
+What research gap exists?
+What is novel in my work?
+Can others reproduce my methodology?
+Are my results better and properly validated?
+Have I clearly explained my contribution and limitations?
+If a paper answers these six questions clearly, the reviewer can evaluate it fairly and efficiently, and the chances of acceptance increase significantly.
+================ Paper_Review_and_Recommendations.docx ================
+Technical Review and Recommendations
+Manuscript: Genuine Price Anomaly Detection and Q-Learning Dispatch for Battery Storage
+Overall assessment
+Recommendation: Major technical revision before journal submission. The distinction between genuine price spikes that create trading opportunities and corrupted price signals that cause losses is useful. However, market timing, validation independence, physical dispatch feasibility and economic calculations require clarification before the main claims can be considered adequately supported.
+The comments below refer to the submitted manuscript. They assess the reported methods and results; the underlying code and dataset have not been independently executed or audited.
+1 Clarify the market decision and settlement timeline
+The model processes a price window ending at hour t and calculates dispatch revenue using the price at that hour. State precisely whether that price is available before the decision and whether a participant can execute the action at that price. A trailing window alone does not establish an executable trading strategy.
+Choose a consistent setting: day-ahead bidding, real-time dispatch, or a simplified historical price-response simulation. CAISO publishes day-ahead results before the operating day, whereas real-time trading follows a separate process. Include a timeline showing information availability, bidding or dispatch, delivery and settlement. Avoid claiming real-time market deployability until these elements are demonstrated.
+2 Separate validation from independent testing
+Section III assigns January to June 2025 to validation and also describes it as a seasonal test. Figure 1 and the results use inconsistent labels for the six-month and 15.3-month windows. If thresholds were tuned on the six-month period, it cannot also provide independent test evidence.
+Provide one table listing exact training, validation and test dates, observation counts and permitted uses. Fit normalisation, quantile boundaries, thresholds and model-selection decisions using training and validation data only. Use the same partition labels throughout the text, figures and tables.
+3 Reconcile dataset counts and dates
+Explain the difference between 28,271 retained observations and 32,832 indexed hours, including missing-data treatment and alignment across hubs. The stated July 2025 to 11 October 2026 interval contains 11,232 calendar hours before exclusions; the manuscript reports 11, 208. Explain the endpoint convention, timezone and exclusions rather than leaving this difference unresolved.
+Economic and Physical Consistency
+4 Reconcile the break even precision calculations
+Equation 8 defines break-even precision as the absolute false-positive loss divided by the sum of that loss and the true-positive saving. Applying it to the displayed average costs in Table VI gives the following values.
+Method
+From displayed averages
+Derived
+Reported
+Learned classifier
+64.28 / (64.28 + 23.93)
+0.729
+0.611
+Robust z rule
+240.35 / (240.35 + 12.41)
+0.951
+0.928
+The table notes that the reported thresholds are averages of run-level ratios. This can explain a difference, so it is not necessarily an arithmetic error. However, the prose incorrectly presents the displayed average savings and losses as directly producing the reported thresholds.
+Show run-level precision, costs, break-even threshold and realised economic benefit. Comparing an average precision with an average threshold does not establish profitability for individual runs or attack classes. Distinguish marginal event-level avoided losses from the full sequential effect on stored energy and later trades.
+5 Correct standard deviation and variance terminology
+Table III reports a reduction from $3,905 to $393. If these values are standard deviations, the reduction is approximately 89.9% in standard deviation and 99.0% in variance. Replace the repeated claim of a 90% variance reduction with the correct term and state what the plus-or-minus values represent.
+6 Compare against the strongest practical benchmark
+The near-fourfold improvement is relative to unconditioned tabular Q-learning, rather than the strongest benchmark. Report this distinction explicitly.
+Evaluation
+Q learning with signal
+Heuristic with signal
+Relative result
+Window 1
+$11,957
+$13,089
+8.6% lower
+Window 2
+$35,567
+$30,762
+15.6% higher
+Investigate whether improved state design or training reduces the weak performance of the unconditioned agent. Add a causal optimisation benchmark using forecasts or persistence, retaining perfect-foresight linear programming as an upper bound. Report uncertainty for all stochastic policies.
+7 Define feasible battery actions consistently
+A 10 MWh battery with a one-way discharge efficiency of about 0.894 cannot supply 10 MW continuously for a full hour, even when initially full. Specify action masking, partial-duration dispatch or feasible-power clipping. Discharge must respect stored energy after efficiency losses; charging must respect remaining energy capacity after charging efficiency.
+Calculate reward from realised energy rather than the requested command. Apply identical constraints to every baseline. State initial SoC, terminal energy treatment, episode boundaries, action clipping and handling of infeasible actions. Provide at least one SoC and power trajectory to verify implementation.
+Detection and Defence Validation
+8 Strengthen anomaly labels and evaluation
+MAD and distribution-tail rules create statistical reference labels, not independently verified scarcity labels. Replace the statement that flagged events correlate perfectly with scarcity periods with a quantified comparison against independent operational evidence.
+Report precision-recall curves, average precision, detection delay, false alarms and missed-event economic losses. Separate high-price events, negative-price events and other outliers because their dispatch implications differ. Explain how distribution-tail thresholds are fitted without using future data.
+Discuss the low operating-point precision in Table II: 0.110 for GRU-AE and 0.073 for LSTM-AE. Strong AUROC does not by itself establish a useful operational alarm policy. Show whether alert thresholds chosen for economic value improve realised profit relative to thresholds selected using F1.
+9 Identify the detector used by the proposed controller
+The abstract emphasises GRU-AE, while the main dispatch results use LSTM-AE and the highest detection AUROC belongs to GNN-AE. Explain the selection criterion and align the abstract, architecture and economic experiments.
+Compare the same controller using no anomaly signal, simple price and volatility features, LSTM-AE, GRU-AE and multi-hub signals. This will show whether profit gains arise from recurrent anomaly detection, regional information or merely additional state information.
+Add an ablation without the iForest pre-filter. Clarify how rejected hours are scored and how the two stages interact. Report per-seed and ensemble metrics separately, including the ensemble construction and any rank normalisation fitted before testing.
+10 Make the attack model reproducible
+Specify the compromised channel, attacker knowledge, attack prevalence, amplitude, duration, timing and whether other hubs remain trusted. List all 17 XGBoost features and describe its separate training, validation and test partitions. Explain the action taken when a price is flagged, including replacement values or blocked dispatch.
+Define attack damage, recovery and oracle defence mathematically, with a common evaluation horizon and battery constraints. Clearly distinguish simulated telemetry manipulation from the authentic, unmodified price data used in the genuine-spike experiment.
+11 Report adverse defence outcomes prominently
+The best reported recovery of 71.6% is accompanied by negative recovery under adaptive attacks. Table VII includes recovery as low as -58.3%. These failures should appear in the abstract and conclusion because they establish the limits of the defence.
+Report clean-data performance, including false blocking of genuine price spikes. Evaluate thresholds using actual net economic benefit. Explain why high detection AUROC can coexist with negative recovery and avoid presenting classification accuracy as proof of effective economic protection.
+Scope Presentation and Revision Priorities
+12 Align the claims with the demonstrated scope
+The experiments primarily demonstrate wholesale-price battery arbitrage. They do not yet establish a peer-to-peer market with bilateral transactions, multiple prosumers, matching or community settlement. Reduce P2P claims or add a corresponding market model and evaluation.
+Moderate claims of immediate deployment in existing battery controllers, proof that sequential memory is crucial, and general failure of deep reinforcement learning. The paper evaluates particular architectures under specific experimental conditions. Similarly, the proposed explanation that VAE priors flatten price spikes needs supporting reconstructions or ablations.
+13 Improve figures tables and writing
+Increase label sizes in Figures 1 and 3 and simplify Table II. Clearly distinguish mean single-seed AUROC from ensemble AUROC, and explain their substantial differences. Use consistent units, including dollars per MWh for prices and reconstruction errors, dollars for profit, MW for power and MWh for energy.
+Remove the stray letter in the conclusion and correct descriptions of the discrete-action DQN as continuous reinforcement learning. Distinguish statistical uncertainty from variation across seeds. Use time-aware evaluation and, where appropriate, block bootstrap confidence intervals that respect temporal dependence.
+Update the data access reference, which states December 2025 although the dataset extends to October 2026. Check that the code link works and include exact software versions, configurations, seeds, data queries and scripts needed to reproduce the reported tables.
+Suggested title
+Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning
+Recommended order of revision
+First, resolve the market timeline and information available at each decision.
+Second, correct the dataset partitions and verify that all preprocessing and calibration avoid test leakage.
+Third, audit feasible power, SoC evolution, realised reward and terminal energy treatment for every policy.
+Fourth, reconcile break-even calculations, statistical terminology and baseline comparisons.
+Fifth, rerun the detector and controller ablations and report negative defence outcomes.
+Finally, revise the abstract, contribution statements, figures and conclusion around the verified evidence.
+External reference for market timing
+California Independent System Operator. Products and services. Official description of day-ahead and real-time market processes. https://www.caiso.com/market-operations/products-services (consulted 16 October 2026).
