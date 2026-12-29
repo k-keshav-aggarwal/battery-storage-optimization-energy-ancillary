@@ -1,0 +1,17 @@
+﻿=== clean_results.json keys === ['data_stats', 'detector_summary', 'recon_errors', 'threshold_recal', 'benchmarks', 'q_ablation', 'stats_tests', 'per_detector', 'cooptimization', 'latency_ms']
+  data_stats: keys=['total_hours', 'train_hours', 'train_obs', 'val_hours', 'val_obs', 'test_hours', 'test_obs', 'test_ref_anomalies', 'test_ref_pct']
+  detector_summary: keys=['iForest', 'VAE', 'Diffusion', 'LSTM-AE', 'GRU-AE', 'MV-LSTM', 'GNN-AE']
+  recon_errors: keys=['VAE', 'LSTM-AE', 'GRU-AE']
+  threshold_recal: keys=['f1_prec', 'f1_heur_profit', 'econ_budget', 'econ_prec', 'econ_heur_profit']
+  benchmarks: keys=['clairvoyant_lp', 'rolling_lp_24h', 'heuristic_no_sig', 'heuristic_gru_sig', 'spread_gru', 'dqn_no_sig', 'dqn_gru_sig']
+  q_ablation: keys=['Unconditioned', '+ Rolling Vol.', '+ iForest', '+ LSTM-AE', '+ GRU-AE', '+ GNN-AE']
+  stats_tests: keys=['welch_t', 'welch_p', 'welch_lstm_t', 'welch_lstm_p', 'mwu_p', 'levene_f', 'levene_p', 'f_ratio', 'f_p', 'sd_red_pct']
+  per_detector: keys=['iForest', 'VAE', 'Diffusion', 'LSTM-AE', 'GRU-AE']
+  cooptimization: keys=['clairvoyant_coopt', 'rolling_lp_coopt', 'heuristic_coopt', 'heuristic_nosig_coopt', 'q_uncond_coopt_mean', 'q_uncond_coopt_std', 'q_gru_coopt_mean', 'q_gru_coopt_std', 'q_gru_coopt_efc', 'q_gru_energy_mean']
+  latency_ms: keys=['feat_per_hr', 'gru_ae', 'lstm_ae', 'gnn_ae']
+
+=== Detector metrics (v3) ===
+{}
+
+=== adv_results.json keys === ['clean_overhead_pct', 'attacks', 'breakeven_lp', 'breakeven_ql', 'transfer']
+breakeven keys: []

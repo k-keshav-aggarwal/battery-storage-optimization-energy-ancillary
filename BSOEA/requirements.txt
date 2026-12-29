@@ -1,4 +1,4 @@
-# Verified working set for the src/ pipeline (Python 3.13).
+# Verified working set for the src/ pipeline (Python 3.11+).
 numpy>=2.0,<3
 pandas>=2.2,<3
 scikit-learn>=1.5

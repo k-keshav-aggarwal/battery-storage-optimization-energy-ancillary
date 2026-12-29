@@ -22,13 +22,18 @@
 \renewcommand{\dbltopfraction}{0.95}
 \renewcommand{\dblfloatpagefraction}{0.85}
 
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\floatsep}{4pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{4pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\renewcommand{\IEEEbibitemsep}{1.0pt plus 0.2pt}
 
 \begin{document}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
 
 \title{Anomaly-Aware Battery Energy Arbitrage Using Recurrent Autoencoders and Q-Learning}
 
@@ -45,7 +50,7 @@ and~Arnab~Bhattacharjee,~\IEEEmembership{Senior~Member,~IEEE}%
 \maketitle
 
 \begin{abstract}
-Wholesale battery energy storage systems (BESS) need to preserve stored energy for periods of electricity scarcity while remaining resilient against spoofed market telemetry. Traditional dispatch and cyber-defense mechanisms struggle with heavy-tailed price spikes, causal market-pattern ranking, and asymmetric error costs. Our causal online framework separates three roles: (i) screening and correction of price telemetry before dispatch using a calibrated XGBoost classifier; (ii) a five-seed gated recurrent unit autoencoder (GRU-AE) anomaly detector ensemble that scores unusual 24-hour market patterns via causal train-quantile ranking; and (iii) discrete tabular Q-learning that dispatches the battery using the resulting anomaly-conditioned state. Evaluated on the California Independent System Operator (CAISO) Primary Test Window (6,216~h), the GRU-AE ensemble achieves an area under the receiver operating characteristic curve (AUROC) of 0.978 and 100.0\% precision against statistical proxy labels at a 0.5\% flag budget (32 alerts). In energy-only arbitrage, GRU-AE conditioning increases tabular Q-learning test profit by 75.1\% relative to unconditioned Q-learning (\$6,930 to \$12,135, whereas deterministic 24-hour Rolling LP earns \$48,135 and the static quantile heuristic earns \$18,130), while reducing cross-seed standard deviation by 83.0\% (\$2,645 to \$450) and cycle wear by 24.0\%. When four-product ancillary reserve services are included, co-optimized Q+GRU-AE reaches \$322,137 in test revenue, +17.0\% over the co-optimized quantile heuristic (\$275,280). Under telemetry spoofing, the calibrated XGBoost defense satisfies the analytical break-even precision threshold ($\bar{p}^*=0.513$) with 0.0\% clean-data overhead, recovers +56.3\% (24-hour Rolling LP) and +79.6\% (Q+GRU-AE) of sinusoidal spoofing losses, and reveals $-25.9\%$ negative LP recovery under naive-to-adaptive cross-attack transfer.
+Wholesale battery energy storage systems (BESS) must preserve stored energy for periods of electricity scarcity while staying safe from fake price feeds. Current dispatch and detection methods often break down when prices jump sharply, when future data leaks into anomaly scores, or when false alarms cost far more than missed attacks. To avoid mixing those tasks, we split the workflow into three separate steps. Screening and correction of price telemetry before dispatch using a calibrated XGBoost classifier catches spoofed prices first. Next, a five-seed gated recurrent unit autoencoder (GRU-AE) ensemble scores unusual daily market patterns using past data only. Finally, a discrete tabular Q-learning agent dispatches the battery from that combined state. On California Independent System Operator (CAISO) test data, the GRU-AE ensemble reaches 100\% precision against statistical proxy labels at a 0.5\% alert budget. Most of those early alerts pick up negative prices rather than upward spikes. For energy-only trading, adding GRU-AE scores raises Q-learning profit by 75.1\% over unconditioned Q-learning. Seed-to-seed spread and battery wear both fall too, even though linear programming and simple rule baselines still make more on energy alone. Once ancillary reserve services are included, co-optimized Q+GRU-AE beats the co-optimized quantile rule by 17.0\%. Under fake-price attacks, the calibrated XGBoost filter clears its break-even precision bar with zero cost on clean data and recovers most sinusoidal losses. It does not generalize everywhere, though: a classifier trained on sharp pulses gives negative linear-program recovery when tested on smooth adaptive ramps.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -54,60 +59,62 @@ Adversarial robustness, battery energy storage systems, energy arbitrage, locati
 
 \section{Introduction}
 \label{sec:intro}
-Solar penetration has drastically transformed wholesale electricity market behavior~\cite{Lago_EPF_Benchmark}. In the California Independent System Operator (CAISO) market, excess midday solar generation can drive locational marginal prices (LMPs) below zero; however, the rapid net-load ramp as solar output declines causes steep evening price spikes. Battery energy storage systems (BESS) capture value through arbitrage by charging during low-price hours and discharging during evening shortages~\cite{Sioshansi_Arbitrage, Chen_DRL_BESS, Shi_BESS_Coopt}.
+More solar power on the grid has changed how wholesale electricity prices move~\cite{Lago_EPF_Benchmark}. In California Independent System Operator (CAISO) trading, heavy midday solar supply can drive locational marginal prices (LMPs) below zero. Once solar output drops at dusk, prices climb fast. Battery energy storage systems (BESS) earn arbitrage profit by buying power during those cheap hours and selling into the evening peak~\cite{Sioshansi_Arbitrage, Chen_DRL_BESS, Shi_BESS_Coopt}.
 
-Routine daily cycling yields steady baseline cash flow, yet merchant profitability depends heavily on rare scarcity excursions~\cite{He_CAISO_BESS, Weron_EPF_Review}. Generator contingencies, congestion, and heatwaves drive LMPs toward the \$1,000/MWh market cap, making energy preservation ahead of peak intervals critical~\cite{Dvorkin_BESS_Coopt}.
+Ordinary daily cycles pay the bills, yet a large share of merchant profit comes from rare scarcity hours~\cite{He_CAISO_BESS, Weron_EPF_Review}. A tripped generator, line congestion, or a summer heatwave can send LMPs toward the \$1,000/MWh price cap. Holding energy back before those hours matters~\cite{Dvorkin_BESS_Coopt}.
 
-However, several operational challenges remain unresolved. Telemetry monitoring systems often struggle to distinguish true scarcity peaks from cyberattacks such as false data injection (FDI) or faulty sensors~\cite{Vulnerability_Analysis, AE_Anomaly, Xie_FDI, Kurt_FDI_Detection}. Suppressing genuine scarcity spikes reduces legitimate arbitrage revenue, whereas unmitigated fake peaks trigger premature discharges at low prices.
+Two problems get in the way. Real scarcity spikes look a lot like false data injection (FDI) attacks or broken sensor readings~\cite{Vulnerability_Analysis, AE_Anomaly, Xie_FDI, Kurt_FDI_Detection}. Block a real spike and the battery misses its best hours of the year. Trust a fake spike and it dumps stored energy while true prices sit low.
 
-In the CAISO system, the Day-Ahead Market (DAM) provides hourly bindings across trading hubs, whereas Real-Time Market settlements handle deviations over 15-minute and 5-minute real-time dispatch (RTD) intervals. At the point of common coupling, inverters convert between AC and DC power with round-trip efficiency $\eta_{\text{rt}}$ and feasible-power clipping determined by converter ratings and battery state of charge (SoC). Existing 24-hour Rolling LP dispatch relies on accurate short-term lookahead~\cite{Shi_BESS_Coopt}, whereas deep reinforcement learning methods can exhibit unstable value estimates under heavy-tailed LMPs~\cite{Mnih_DQN}.
+Market timing adds another constraint. CAISO clears hourly Day-Ahead Market (DAM) prices across trading hubs, then settles real-time deviations every 15 and 5 minutes in real-time dispatch (RTD). Inverters lose energy on every AC--DC conversion with round-trip efficiency $\eta_{\text{rt}}$, and charge or discharge power cannot exceed inverter limits or battery state of charge (SoC). A 24-hour Rolling linear program (LP) works well when short-term prices are reliable~\cite{Shi_BESS_Coopt}. Deep reinforcement learning (RL), on the other hand, can lose stability when rare extreme prices dominate the reward signal~\cite{Mnih_DQN}.
 
-To address both market volatility and telemetry spoofing without conflating the two detection problems, the proposed pipeline separates telemetry screening, market pattern scoring, and battery dispatch into distinct stages: XGBoost screens incoming price telemetry using causal features and sanitizes detected attacks prior to dispatch; the GRU autoencoder (GRU-AE) scores unusual 24-hour market patterns via causal train-CDF reconstruction residuals; and tabular Q-learning uses the resulting anomaly-conditioned state to dispatch the battery (Fig.~\ref{fig:architecture}).
+We keep the two detection jobs separate so readers never have to guess which model handles what. XGBoost inspects incoming price telemetry using past-only features and replaces flagged values before dispatch. A GRU autoencoder (GRU-AE) then scores unusual 24-hour market patterns using reconstruction errors ranked against training data. Tabular Q-learning takes that signal inside its state and picks the battery action (Fig.~\ref{fig:architecture}).
 
-The main contributions of this work are summarized as follows:
+Our main contributions are:
 \begin{enumerate}
 \setlength{\itemsep}{1pt}
 \setlength{\parskip}{0pt}
 \setlength{\parsep}{0pt}
-\item \textbf{Anomaly-aware battery scheduling:} We develop a causal arbitrage framework that incorporates cumulative distribution function (CDF) ranked GRU-AE reconstruction residuals into discrete Q-learning states, benchmarked alongside long short-term memory autoencoders (LSTM-AE), graph neural network autoencoders (GNN-AE), multivariate LSTM (MV-LSTM), isolation forest (iForest)~\cite{IForest}, variational autoencoders (VAE)~\cite{VAE}, and denoising diffusion probabilistic models (DDPM)~\cite{DDPM}.
-\item \textbf{Energy-only and co-optimized economic gains:} On the 6,216~h Primary Test Window, GRU-AE conditioning increased energy-only Q-learning test profit from \$6,930 to \$12,135 relative to unconditioned tabular Q-learning, a gain of \$5,205 (75.1\%), while cutting cross-seed standard deviation by 83.0\% ($p = 0.0046$) and equivalent full cycles (EFCs) by 24.0\% (though 24-hour Rolling LP at \$48,135, the static quantile heuristic at \$18,130, and Q+iForest at \$16,609 earn higher energy-only profits in Table~\ref{tab:economics}). When four-product ancillary reserves are included, co-optimized Q+GRU-AE earns \$322,137, outperforming the co-optimized quantile heuristic (\$275,280) by +17.0\%.
-\item \textbf{Break-even telemetry protection:} We derive an analytical break-even precision threshold $\bar{p}^*$ accounting for the asymmetric costs of false positives and missed attacks, explaining why calibrated XGBoost sanitization ($p = 0.837 > \bar{p}^* = 0.513$ at the $F_1$-optimal operating point) yields positive economic value whereas static $|z|>k$ thresholding ($0.790 < \bar{p}^* = 0.952$) destroys value.
-\item \textbf{Dual-controller adversarial and transfer benchmarking:} We evaluate both 24-hour Rolling LP and Q+GRU-AE under naive pulse, adaptive ramp, and sinusoidal wave spoofing across 12 cross-attack transfer pairs, achieving 0.0\% clean-data overhead, +56.3\% (Rolling LP) and +79.6\% (Q+GRU-AE) sinusoidal loss recovery, and diagnosing $-25.9\%$ negative LP recovery under naive-to-adaptive transfer.
+\item \textbf{Anomaly-aware battery scheduling:} We feed training cumulative distribution function (CDF) ranked GRU-AE reconstruction errors into a discrete Q-learning state and compare the detector against long short-term memory autoencoders (LSTM-AE), graph neural network autoencoders (GNN-AE), multivariate LSTM (MV-LSTM), isolation forest (iForest)~\cite{IForest}, variational autoencoders (VAE)~\cite{VAE}, and denoising diffusion probabilistic models (DDPM)~\cite{DDPM}.
+\item \textbf{Energy-only and co-optimized economic gains:} On the 6,216~h Primary Test Window, GRU-AE conditioning increased test profit from \$6,930 to \$12,135, a gain of \$5,205 (75.1\%), relative to unconditioned tabular Q-learning. Cross-seed standard deviation (SD) dropped by 83.0\% ($p = 0.0046$) and equivalent full cycles (EFCs) fell by 24.0\%, though 24-hour Rolling LP (\$48,135), the static quantile heuristic (\$18,130), and Q+iForest (\$16,609) earn more on energy alone (Table~\ref{tab:economics}). With four-product ancillary reserves added, co-optimized Q+GRU-AE reaches \$322,137, beating the co-optimized quantile heuristic (\$275,280) by +17.0\%.
+\item \textbf{Break-even telemetry protection:} We write out a break-even precision bar $\bar{p}^*$ that balances the unequal dollar costs of false alarms and missed attacks. Calibrated XGBoost filtering clears it ($p = 0.837 > \bar{p}^* = 0.513$ at the $F_1$-optimal point); fixed $|z|>k$ rules miss it ($0.790 < \bar{p}^* = 0.952$) and lose money.
+\item \textbf{Dual-controller adversarial and transfer tests:} We test both 24-hour Rolling LP and Q+GRU-AE under naive pulse/plateau, adaptive ramp, and sinusoidal wave attacks across 12 cross-attack transfer pairs. We see 0.0\% clean-data cost, +56.3\% (Rolling LP) and +79.6\% (Q+GRU-AE) sinusoidal recovery, and $-25.9\%$ negative LP recovery under naive-to-adaptive transfer.
 \end{enumerate}
 
 \section{Related Work}
 \label{sec:related_work}
-Statistical thresholding detectors identify LMP outliers using moving medians, quantiles, and robust $z$-scores~\cite{Lago_EPF_Benchmark}, yet static thresholds adapt poorly across seasonal shifts~\cite{Weron_EPF_Review}. Unsupervised deep detectors include dual-encoder USAD~\cite{Audibert_USAD}, VAEs~\cite{VAE} whose Gaussian priors oversmooth sharp excursions, DDPMs~\cite{DDPM} requiring iterative denoising steps, and low-latency gated recurrent units~\cite{Cho_GRU} that track diurnal load structure cleanly.
+Past studies usually tackle outlier detection, storage dispatch, and cyber defense separately. Moving medians, quantiles, and robust $z$-scores can catch sharp LMP jumps quickly~\cite{Lago_EPF_Benchmark}, though fixed cutoffs drift as seasons shift~\cite{Weron_EPF_Review}. Neural unsupervised models go further. Dual-encoder USAD~\cite{Audibert_USAD} pairs two autoencoders, VAEs~\cite{VAE} tend to blur sharp peaks because of their bell-shaped prior, and DDPMs~\cite{DDPM} run slow step-by-step denoising. Gated recurrent units~\cite{Cho_GRU} avoid that cost and pick up repeating daily load shapes well.
 
-Model Predictive Control and LP under short-term lookahead~\cite{Dvorkin_BESS_Coopt} and model-free reinforcement learning~\cite{RL_Dispatch, Sutton_RL}, whose heavy-tailed spiky rewards can destabilize Deep Q-Networks (DQN)~\cite{Mnih_DQN, Chen_DRL_BESS}, constitute two separate domains of dispatch controller design. Meanwhile, FDI studies in smart-grid electricity markets~\cite{Xie_FDI, Kurt_FDI_Detection, AE_Anomaly} rely almost exclusively on classification $F_1$-scores, overlooking the asymmetric financial impact of a true-positive save (+\$19.58/h) versus a false-positive loss (\$16.41/h to \$271.62/h) under 24-hour Rolling LP dispatch.
+Battery control splits along a similar line. Short-horizon LP~\cite{Dvorkin_BESS_Coopt} assumes a clean forecast. Model-free RL~\cite{RL_Dispatch, Sutton_RL} drops that assumption, but rare extreme rewards can knock Deep Q-Networks (DQN)~\cite{Mnih_DQN, Chen_DRL_BESS} off course. Power-market FDI papers~\cite{Xie_FDI, Kurt_FDI_Detection, AE_Anomaly} mostly grade defenses with $F_1$-scores. That misses the actual cash stakes: under 24-hour Rolling LP, a true-positive catch saves +\$19.58/h on average, whereas a false alarm costs \$16.41/h to \$271.62/h. Our model brings detection, dispatch, and dollar-weighted defense together below.
 
 \section{Mathematical Modeling}
 \label{sec:math_model}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{architecture.png}
-\caption{Data-to-dispatch architecture: CAISO telemetry is screened by the calibrated XGBoost classifier to sanitize spoofed prices prior to state assembly. Validated or sanitized 24-hour blocks are scored by the GRU-AE ensemble for unusual market patterns, integrated into the discrete state, and passed to tabular Q-learning and the physical feasibility layer.}
+\includegraphics[width=0.96\textwidth]{architecture.png}
+\caption{Data-to-dispatch architecture: CAISO telemetry is checked by the calibrated XGBoost classifier to correct fake prices before state assembly. Checked 24-hour blocks are scored by the GRU-AE ensemble for unusual market patterns, added to the discrete state, and passed to tabular Q-learning and the physical limit layer.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Operational Overview and Illustrative Scenario}
 \label{sec:overview_scenario}
-To clarify why distinct models are assigned to telemetry defense, pattern scoring, and control, Fig.~\ref{fig:architecture} summarizes the sequential decision flow prior to detailing the governing equations. A single model is not expected to simultaneously perform causal attack classification, 24-hour sequence reconstruction, and stable dispatch under heavy-tailed prices. Accordingly, XGBoost screens incoming telemetry, GRU-AE scores unusual market price patterns (with LSTM-AE, MV-LSTM, GNN-AE, iForest, VAE, and DDPM evaluated as comparison detectors), and tabular Q-learning performs final discrete action selection.
+Fig.~\ref{fig:architecture} lays out the order of operations before the math. Asking one network to spot spoofed data, memorize 24-hour market shapes, and output steady battery commands is asking too much. We give each job to a simpler tool: XGBoost screens incoming price telemetry, GRU-AE scores unusual daily patterns (we also test LSTM-AE, MV-LSTM, GNN-AE, iForest, VAE, and DDPM), and tabular Q-learning picks the action.
 
-The framework executes in five strictly causal stages so that telemetry screening always precedes dispatch decision-making:
+Every step uses past data only so price checks always finish before dispatch:
 \begin{enumerate}
-\item \textit{CAISO market telemetry:} At each settlement hour $t$, the pipeline collects causal LMP history (over the past 24~h and 168~h) across SP15, NP15, and ZP26, ancillary reserve prices, and battery stored energy.
-\item \textit{XGBoost telemetry screening:} Before assembling the dispatch state or executing any market action, the calibrated XGBoost classifier evaluates incoming SP15 prices using causal features. Flagged spoofing observations are replaced with causal historical expectations~\eqref{eq:sanitized_price}, yielding sanitized telemetry $\tilde{p}_t$.
-\item \textit{GRU-AE market pattern scoring:} The validated or sanitized 24-hour DAM price block is scored by the GRU-AE ensemble. Routine diurnal solar cycles reconstruct accurately, whereas unusual scarcity excursions yield high reconstruction residuals mapped via causal training-CDF ranks to $a_{\text{flag}} \in \{0,\dots,4\}$.
-\item \textit{Tabular Q-learning dispatch:} Using the discrete state $s=(p_z, a_{\text{flag}}, s_{\text{soc}})$, the Q-learning lookup table selects charge, idle, or discharge commands $a_t \in \{-1.0, 0.0, 1.0\} P_{\max}$.
-\item \textit{Feasible BESS and reserve allocation:} Dispatched actions pass through converter power limits, stored energy bounds, and four-product reserve headroom constraints to yield realized grid power and economic surplus.
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\item \textit{CAISO market telemetry:} At hour $t$, the pipeline gathers recent LMPs (past 24~h and 168~h), ancillary service (grid reserve) prices, and current stored energy. Separate NP15, SP15, and ZP26 feeds stay available for the multi-hub baselines.
+\item \textit{XGBoost telemetry screening:} Before state assembly or trading, XGBoost checks incoming prices with past-only features. Any flagged hour is swapped for its recent expected price~\eqref{eq:sanitized_price}, producing corrected data $\tilde{p}_t$.
+\item \textit{GRU-AE market pattern scoring:} The GRU-AE ensemble scores each checked 24-hour DAM block. Typical solar days rebuild with low error; unusual days produce larger errors that map through training-only CDF ranks to $a_{\text{flag}} \in \{0,\dots,4\}$.
+\item \textit{Tabular Q-learning dispatch:} Given $s=(p_z, a_{\text{flag}}, s_{\text{soc}})$, the Q-table picks charge, idle, or discharge $a_t \in \{-1.0, 0.0, 1.0\} P_{\max}$.
+\item \textit{Feasible BESS and reserve allocation:} Power limits, stored energy bounds, and four-product reserve rules clip each command to give realized grid power and net profit.
 \end{enumerate}
 
-A short scenario illustrates why pattern scoring and telemetry screening must remain separate. During a genuine grid stress event (such as a heatwave or generator outage), real wholesale prices rise sharply; GRU-AE pattern scoring highlights the unusual regime so Q-learning preserves stored energy for peak discharge. Conversely, when an adversary injects a spoofed off-peak spike, XGBoost screens and suppresses the falsified price before dispatch so the battery is not tricked into discharging prematurely at low true settlement prices.
+One quick contrast explains why screening and pattern scoring cannot be merged. Say a heatwave hits and real prices jump. GRU-AE tags the day as unusual so Q-learning keeps energy ready for the peak. Now say an attacker injects a fake spike overnight. XGBoost catches and replaces that false price before dispatch, stopping the battery from discharging early into cheap true settlement prices.
 
 \subsection{Physical Storage Dynamics and Feasible-Power Clipping}
-Physical battery operations require enforcing converter power limits and internal energy conservation. Discrete-time storage dynamics with feasible-power clipping are governed by:
+A real battery cannot push or absorb more power than its inverter rating or stored energy allows. We enforce those limits at every hour with simple clipping:
 \begin{align}
 P_t^{\text{dis}} &= \min\left( P_t^{\text{dis, req}},\, \eta_{\text{dis}} \frac{E_t}{\Delta t},\, P_{\max} \right), \label{eq:clip_dis} \\
 P_t^{\text{ch}} &= \min\left( P_t^{\text{ch, req}},\, \frac{C - E_t}{\eta_{\text{ch}} \Delta t},\, P_{\max} \right), \label{eq:clip_ch} \\
@@ -120,17 +127,17 @@ Storage capacity and mutually exclusive charging and discharging enforce:
 0 \le E_t \le C, \quad P_t^{\text{ch}} \cdot P_t^{\text{dis}} = 0. \label{eq:soc_limits}
 \end{equation}
 
-We evaluate a battery rated at 10~MW and 10~MWh ($P_{\max} = 10\text{ MW}$, $C = 10\text{ MWh}$). Hourly time steps ($\Delta t = 1.0\text{ h}$) use symmetric one-way conversion efficiencies ($\eta_{\text{ch}} = \eta_{\text{dis}} = \sqrt{0.80} \approx 0.894$), meaning a full 10~MWh store delivers at most 8.94~MW continuously to the grid over 1~h. Simulations initialize at $E_0 = 5.0\text{ MWh}$ ($\text{SoC}_0 = 0.50$), and terminal stored energy is settled at $\bar{p}_{\text{test}} \eta_{\text{dis}} E_T$. Fig.~\ref{fig:soc_trajectory} shows stored energy trajectories over a representative 336~h window, confirming that feasible-power clipping enforces physical bounds.
+We evaluate a battery rated at 10~MW and 10~MWh ($P_{\max} = 10\text{ MW}$, $C = 10\text{ MWh}$). Each hourly step ($\Delta t = 1.0\text{ h}$) uses equal one-way efficiencies ($\eta_{\text{ch}} = \eta_{\text{dis}} = \sqrt{0.80} \approx 0.894$), so a full 10~MWh battery can deliver at most 8.94~MW to the grid for a full hour. Runs start at $E_0 = 5.0\text{ MWh}$ ($\text{SoC}_0 = 0.50$), and any leftover energy at the end is valued at $\bar{p}_{\text{test}} \eta_{\text{dis}} E_T$. Fig.~\ref{fig:soc_trajectory} plots a 336~h slice to show the battery staying inside $[0, 10]$~MWh.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.96\columnwidth]{clean_soc.png}
+\includegraphics[width=0.90\columnwidth]{clean_soc.png}
 \caption{SP15 LMP and stored energy (MWh) over a representative 336~h slice (Aug.~15--28, 2025) of the Primary Test Window. Feasible clipping enforces physical bounds $[0, 10]$~MWh.}
 \label{fig:soc_trajectory}
 \end{figure}
 
 \subsection{Wholesale Ancillary Service Co-Optimization}
-Merchant battery facilities maximize revenue by co-optimizing energy arbitrage alongside four ancillary service (AS) reserve products. Equation~\eqref{eq:coopt_obj} maximizes joint operating surplus across energy and capacity markets:
+Merchant batteries maximize joint operating revenue across energy arbitrage and four ancillary service (AS) reserve products:
 \begin{align}
 \max \sum_{t=1}^T \Big[ &p_t \left( P_t^{\text{dis}} - P_t^{\text{ch}} \right) + p_t^{\text{ru}} C_t^{\text{ru}} + p_t^{\text{rd}} C_t^{\text{rd}} \nonumber \\
 &+ p_t^{\text{sp}} C_t^{\text{sp}} + p_t^{\text{nsp}} C_t^{\text{nsp}} \Big] \Delta t \nonumber \\
@@ -138,23 +145,23 @@ Merchant battery facilities maximize revenue by co-optimizing energy arbitrage a
 \end{align}
 where $T = 6,216\text{ h}$ on the Primary Test Window, $p_t$ is the energy LMP (\$/MWh), $p_t^{\text{ru}}$, $p_t^{\text{rd}}$, $p_t^{\text{sp}}$, and $p_t^{\text{nsp}}$ are clearing prices (\$/MW) for Regulation Up, Regulation Down, Spinning, and Non-Spinning reserves, $C_t^{(\cdot)}$ are committed capacities (MW), $c_{\text{fee}} = \$0.50/\text{MWh}$, $c_{\text{deg}} = \$2.50/\text{MWh}$~\cite{Xu_BESS_Degradation}, and $\eta_{\text{dis}} = 0.894$.
 
-Dispatched quantities satisfy converter power headroom and 1-hour continuous reserve duration bounds ($\tau_{\text{res}} = 1.0\text{ h}$):
+Reserve commitments must leave enough inverter headroom and 1-hour energy backup ($\tau_{\text{res}} = 1.0\text{ h}$):
 \begin{align}
 P_t^{\text{dis}} + C_t^{\text{ru}} + C_t^{\text{sp}} + C_t^{\text{nsp}} &\le P_{\max}, \label{eq:headroom} \\
 P_t^{\text{ch}} + C_t^{\text{rd}} &\le P_{\max}, \label{eq:headroom_ch} \\
 \eta_{\text{dis}} E_t &\ge P_t^{\text{dis}}\Delta t + \left( C_t^{\text{ru}} + C_t^{\text{sp}} \right)\tau_{\text{res}}, \label{eq:energy_res} \\
 C - E_t &\ge \eta_{\text{ch}} \left( P_t^{\text{ch}}\Delta t + C_t^{\text{rd}} \tau_{\text{res}} \right). \label{eq:energy_res_ch}
 \end{align}
-For Q-learning and heuristic policies, given energy dispatches $(P_t^\text{dis}, P_t^\text{ch}, E_t)$, \eqref{eq:coopt_obj}--\eqref{eq:energy_res_ch} separates per hour into a closed-form linear allocation: spinning upward headroom $\min(P_{\max}-P_t^{\text{dis}}, \eta_{\text{dis}} E_t / \Delta t - P_t^{\text{dis}})$ is assigned to $\max(p_t^{\text{ru}}, p_t^{\text{sp}})$, remaining upward converter headroom is assigned to Non-Spinning reserve, and downward headroom is allocated to Regulation Down.
+For Q-learning and heuristic policies, once the energy action $(P_t^\text{dis}, P_t^\text{ch}, E_t)$ is picked, \eqref{eq:coopt_obj}--\eqref{eq:energy_res_ch} simplifies to a direct hourly rule. Spinning upward headroom $\min(P_{\max}-P_t^{\text{dis}}, \eta_{\text{dis}} E_t / \Delta t - P_t^{\text{dis}})$ goes to whichever pays more between $\text{RegUp}$ and $\text{Spin}$. Any leftover upward headroom goes to Non-Spinning reserve, and downward headroom goes to Regulation Down.
 
 \subsection{Market Pattern Scoring by Causal Sequence Autoencoder}
-The GRU-AE computes anomaly scores over non-overlapping 24-hour DAM blocks using an L2-regularized 4-dimensional bottleneck ($\text{hidden}=32$; weight decay $10^{-3}$). The hourly reconstruction residual in~\eqref{eq:ae_score} is mapped causally via training-CDF ranks into $[0, 1]$:
+The GRU-AE scores non-overlapping 24-hour DAM blocks using an L2-regularized 4-value bottleneck ($\text{hidden}=32$; weight decay $10^{-3}$). The hourly reconstruction error in~\eqref{eq:ae_score} is ranked against training errors into $[0, 1]$:
 \begin{equation}
 s_t = \frac{1}{H}\sum_{h=1}^{H}\left(x_{t,h}-\hat{x}_{t,h}\right)^2, \label{eq:ae_score}
 \end{equation}
-where $H = 24\text{ h}$, $x_{t,h}$ is the training-set min--max normalized LMP, and $\hat{x}_{t,h}$ is the reconstructed sequence. Deviations from routine diurnal load profiles produce elevated residuals.
+where $H = 24\text{ h}$, $x_{t,h}$ is the training-scaled LMP, and $\hat{x}_{t,h}$ is the rebuilt value. Departures from normal daily load shapes raise this error.
 
-For multi-hub spatial graphs (NP15, SP15, ZP26), the two-layer Graph Attention Network~\cite{GAT} evaluates intertie dynamics at each hour prior to recurrent encoding as:
+For multi-hub graphs (NP15, SP15, ZP26), a two-layer Graph Attention Network~\cite{GAT} weighs inter-hub links at each hour before recurrent encoding:
 \begin{equation}
 \alpha_{ij} = \frac{\exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [\mathbf{W} h_i \parallel \mathbf{W} h_j]\right)\right)}{\sum_{k \in \mathcal{N}_i} \exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [\mathbf{W} h_i \parallel \mathbf{W} h_k]\right)\right)}, \label{eq:gat_attn}
 \end{equation}
@@ -169,38 +176,42 @@ r_t &= \left(p_t P_t^{\text{dis}} - p_t P_t^{\text{ch}} \right)\Delta t \nonumbe
 &\qquad - \left[c_{\text{fee}}\left(P_t^{\text{dis}} + P_t^{\text{ch}}\right) + c_{\text{deg}}\frac{P_t^{\text{dis}}}{\eta_{\text{dis}}}\right]\Delta t, \label{eq:reward} \\
 Q(s,a) &\leftarrow Q(s,a) + \alpha \left[r_t + \gamma \max_{a'} Q(s',a') - Q(s,a)\right], \label{eq:qlearning}
 \end{align}
-where $\alpha=0.15$ and $\gamma=0.95$. As shown in~\eqref{eq:contraction}, the Bellman optimality operator $T$ is a strict $\gamma$-contraction:
+where learning rate $\alpha=0.15$ and discount factor $\gamma=0.95$. As shown in~\eqref{eq:contraction}, the Bellman optimality operator $T$ is a strict $\gamma$-contraction (with transition probability $P(s' \mid s,a)$ and max-norm $\|Q\|_\infty = \max_{s,a}|Q(s,a)|$):
 \begin{align}
 &\|T Q_1 - T Q_2\|_\infty \nonumber \\
 &\quad = \max_{(s,a)} \gamma \Big| \sum_{s'} P(s' \mid s,a) \left( \max_{a'} Q_1 - \max_{a'} Q_2 \right) \Big| \nonumber \\
 &\quad \le \gamma \max_{s'} \left| \max_{a'} Q_1(s',a') - \max_{a'} Q_2(s',a') \right| \nonumber \\
 &\quad \le \gamma \|Q_1 - Q_2\|_\infty, \label{eq:contraction}
 \end{align}
-guaranteeing a unique fixed point $Q^*$; stochastic tabular convergence formally requires decaying learning rates and persistent state visitation, while fixed $\alpha = 0.15$ serves as an effective empirical training schedule.
+guaranteeing a unique fixed point $Q^*$ because each update shrinks value differences by $\gamma < 1$. Strict convergence theory asks for shrinking learning rates and repeated visits to every state; here we use a fixed $\alpha = 0.15$ schedule in training.
 
 \subsection{Defensive Mitigation and Economic Break-Even Precision}
 Percentage spoofing damage and recovery are defined as:
 \begin{align}
 \text{Dam.(\%)} &= \frac{V_{\text{attack}} - V_{\text{clean}}}{V_{\text{clean}}} \times 100\%, \label{eq:damage} \\
-\text{Rec.(\%)} &= \frac{V_{\text{defended}} - V_{\text{attack}}}{V_{\text{clean}} - V_{\text{attack}}} \times 100\%. \label{eq:recovery}
+\text{Rec.(\%)} &= \frac{V_{\text{defended}} - V_{\text{attack}}}{V_{\text{clean}} - V_{\text{attack}}} \times 100\%, \label{eq:recovery}
 \end{align}
-When the XGBoost classifier flags an observation ($\hat{y}_t = 1$), the telemetry value is replaced with the causal expectation ($\lambda = 1.0$):
+where $V_{\text{clean}}$, $V_{\text{attack}}$, and $V_{\text{defended}}$ are total test profit (\$) on clean, attacked, and defended feeds. When XGBoost flags an observation ($\hat{y}_t = 1$), the price is replaced with its causal expectation:
 \begin{equation}
-\tilde{p}_t = (1 - \hat{y}_t \lambda) p_t^{\text{observed}} + \hat{y}_t \lambda p_t^{\text{expected}}. \label{eq:sanitized_price}
+\tilde{p}_t = (1 - \hat{y}_t \lambda) p_t^{\text{observed}} + \hat{y}_t \lambda p_t^{\text{expected}}, \label{eq:sanitized_price}
 \end{equation}
-For controllers experiencing peak-suppression false-positive (FP) cost ($v_{\text{FP}, i} < 0$) and true-positive (TP) protection gain ($v_{\text{TP}, i} > 0$)---as observed systematically under 24-hour Rolling LP dispatch---the break-even precision is:
+where $\lambda \in [0, 1]$ sets replacement strength ($\lambda = 1.0$ here), $p_t^{\text{observed}}$ is the incoming price, and $p_t^{\text{expected}}$ is the recent expected price. When a controller loses money from false alarms that suppress real peaks ($v_{\text{FP}, i} < 0$) and saves money on real attacks ($v_{\text{TP}, i} > 0$)---the pattern we see in 24-hour Rolling LP---the break-even precision is:
 \begin{align}
-p^*_i &= \frac{|v_{\text{FP}, i}|}{|v_{\text{FP}, i}| + v_{\text{TP}, i}}, \quad \bar{p}^* = \frac{1}{K}\sum_{i=1}^K p^*_i. \label{eq:breakeven}
+p^*_i &= \frac{|v_{\text{FP}, i}|}{|v_{\text{FP}, i}| + v_{\text{TP}, i}}, \quad \bar{p}^* = \frac{1}{K}\sum_{i=1}^K p^*_i, \label{eq:breakeven}
 \end{align}
+where $K$ is the count of valid seeded runs with $v_{\text{FP}, i} < 0$ and $v_{\text{TP}, i} > 0$.
 
 \section{Methodology and System Architecture}
 \label{sec:methodology}
+Below we cover the exact decision timeline, CAISO data splits, classifier inputs, attack shapes, and hardware setup.
 
 \subsection{Decision Timeline and Market Settlement}
-At each settlement hour $t$, all causal telemetry features depend strictly on observations up to time $t$. Under adversarial scenarios, incoming price streams are screened by the XGBoost classifier~\eqref{eq:sanitized_price} prior to state construction and dispatch. For detector benchmarking, DAM sequences are partitioned into non-overlapping 24-hour blocks with training-only normalization and causal training-CDF percentile scoring to prevent lookahead leakage.
+At each hour $t$, features use only prices observed up to time $t$. When attacks are active, XGBoost screens incoming prices via~\eqref{eq:sanitized_price} before the state is built or any trade is chosen. For detector tests, DAM prices are split into non-overlapping 24-hour blocks, scaled using training data only, and ranked against training residuals so no future hour leaks in.
 
 \subsection{Data Sources, Exclusions, and Partitioning}
-Hourly DAM LMPs (SP15, NP15, ZP26) and four CAISO ancillary reserve clearing prices (RegUp, RegDown, Spin, NonSpin) were collected from OASIS~\cite{CAISO}. Although records span Jan.~12, 2023--Oct.~10, 2026, a continuous 4,464~h outage occurs between Mar.~17 and Sep.~19, 2026. Truncating at Mar.~16, 2026 (23:00~PT) yields 27,840 consecutive hours at 99.64\% completeness (27,740 observed hours; missing intervals stem from four 1-hour daylight saving transitions, a 72-hour reserve outage in Apr.~2025 Validation, and a 24-hour outage in Dec.~2025 Test, all linearly interpolated). Table~\ref{tab:partitions} summarizes chronological splits; statistical proxy anomaly labels for detector benchmarking correspond to extreme observations ($|r_{z,t}| > 4$ or outside the 0.5th--99.5th training quantile range, yielding 234 flags or 3.76\% of the Primary Test Window).
+We downloaded hourly DAM LMPs (NP15, SP15, ZP26) and four CAISO reserve prices (RegUp, RegDown, Spin, NonSpin) from the Open Access Same-Time Information System (OASIS)~\cite{CAISO}. For univariate pattern scoring, Q-learning, and attack tests, we use the hourly average across NP15, SP15, and ZP26 (labeled SP15 in our figures and scripts; correlation 0.980 and mean absolute error (MAE) \$3.22/MWh against standalone SP15). The separate hub series still feed MV-LSTM and GNN-AE.
+
+The raw download runs from Jan.~12, 2023 to Oct.~10, 2026, but there is a 4,464~h gap from Mar.~17 to Sep.~19, 2026. Cutting at Mar.~16, 2026 (23:00~PT) leaves 27,840 straight hours at 99.64\% completeness (27,740 observed; the small gaps are four 1-hour daylight saving time (DST) shifts, a 72-hour reserve gap in Apr.~2025 Validation, and a 24-hour gap in Dec.~2025 Test, all linearly filled). Table~\ref{tab:partitions} shows the time-ordered splits. Our statistical proxy labels (rule-based flags for testing detectors) mark hours where a 30-day rolling robust $|r_{z,t}| > 4$ or where price leaves the 0.5th--99.5th training range ($-\$27.86$ to \$202.06/MWh). Every one of the 234 test flags (3.76\% of the Primary Test Window) comes from $|r_{z,t}| > 4$: 121 positive-price hours (\$0.03--\$107.43/MWh) and 113 negative-price hours ($-\$13.51$ to $-\$0.04$/MWh).
 
 \begin{table}[!t]
 \centering
@@ -220,52 +231,53 @@ Primary Test Window & 2025-07-01 to 2026-03-16 & 6,216 & 6,191 & Final out-of-sa
 \end{tabularx}
 \end{table}
 
-\subsection{Causal Feature Engineering and Classifier Inputs}
-The XGBoost~\cite{XGBoost} telemetry classifier uses 17 causal features: (1)~$f_1$ (\texttt{f\_robust\_z}): trailing 168-hour robust $z$-score; (2--3)~$f_2, f_3$: ratios to trailing 24-hour and 168-hour medians; (4)~$f_4$: 14-day hour-of-day deviation; (5--6)~$f_5, f_6$: first and second price differences; (7--8)~$f_7, f_8$: trailing 6-hour persistence and run length; (9)~$f_9$: 24-hour to 168-hour volatility ratio; (10)~$f_{10}$: trailing 168-hour rank; (11--14)~$f_{11}$--$f_{14}$: hour-of-day and day-of-week $\sin/\cos$ harmonics; and (15--17): auxiliary screening scores (\texttt{f\_vae\_score}, \texttt{f\_iso\_score}, \texttt{f\_lof\_score}). Non-$z$ features also support the standalone iForest detector baseline without label leakage.
+\subsection{Causal Feature Engineering and Classifier Setup}
+The XGBoost~\cite{XGBoost} telemetry classifier uses 17 causal features on the observed univariate price feed: (1)~$f_1$ (\texttt{f\_robust\_z}): trailing 168-hour robust $z$-score; (2--3)~$f_2, f_3$: ratios to trailing 24-hour and 168-hour medians; (4)~$f_4$: 14-day hour-of-day deviation; (5--6)~$f_5, f_6$: first and second price differences; (7--8)~$f_7, f_8$: trailing 6-hour persistence and run length; (9)~$f_9$: 24-hour to 168-hour volatility ratio; (10)~$f_{10}$: trailing 168-hour rank; (11--14)~$f_{11}$--$f_{14}$: sine and cosine time-of-day and day-of-week features; and (15--17): Stage-1 helper scores (\texttt{f\_vae\_score}, \texttt{f\_iso\_score}, \texttt{f\_lof\_score}). Non-$z$ features also feed the standalone iForest baseline. XGBoost (300 trees, max depth 4, learning rate 0.05, subsample and column sample 0.9, class-balanced \texttt{scale\_pos\_weight}) trains solely on Stage-1-flagged hours (12\% validation budget) in Training, tunes both the $F_1$-optimal and 99\%-precision conservative thresholds on flagged Validation hours, and is evaluated out-of-sample on the Primary Test Window.
 
 \subsection{Adversarial Threat Model}
-The adversary perturbs SP15 telemetry while leaving NP15 and ZP26 uncorrupted, injecting synthetic excursions into Training, Validation, and Primary Test Window feeds (on the 6,216~h Primary Test Window, seed~0 injects 125~h Naive, 182~h Adaptive, and 195~h Sinusoidal attacks):
-(1)~\textit{Naive Pulse Attacks:} rectangular spikes ($3.0\times$ baseline, duration 2--8~h);
-(2)~\textit{Adaptive Ramp Attacks:} smooth raised-cosine profiles mimicking morning ramps ($2.0\times$--$2.5\times$, duration 8~h);
-(3)~\textit{Sinusoidal Wave Attacks:} oscillatory drift waves (duration 12--24~h) shifting block price regimes.
+An attacker alters the observed price feed while settlement still pays the untouched true prices, injecting 20 non-overlapping fake events into the 6,216~h Primary Test Window (spaced roughly 300~h apart; seed~0 injects 125~h Naive [2.01\%], 182~h Adaptive [2.93\%], and 195~h Sinusoidal [3.14\%]; five-seed means: 116.6~h, 181.8~h, and 198.8~h):
+(1)~\textit{Naive Pulse/Plateau Attacks:} duration 2--8~h, height $\mathcal{N}(3.0, 0.3)$ clipped to $[1.2, 3.3]\times$ (90\% ramp-plateau or decay, 10\% snap-back);
+(2)~\textit{Adaptive Ramp Attacks:} smooth hill-shaped (raised-cosine) ramps of duration 6--10~h and height $2.4\times$--$3.3\times$;
+(3)~\textit{Sinusoidal Wave Attacks:} tapered 1.5--2.5-cycle waves of duration 7--11~h and height $2.4\times$--$3.3\times$ with random phase.
 
 \subsection{Execution Latency and Computational Specifications}
 All benchmarks run on an Intel Core i7-1355U (16~GB RAM, PyTorch 2.4, XGBoost 2.0, SciPy HiGHS). Causal feature extraction averages 0.055~ms/h, while single 24-hour block inference averages 4.96~ms for GRU-AE, 1.71~ms for LSTM-AE, and 6.45~ms for GNN-AE (24.8~ms for a 5-seed GRU-AE ensemble, $<0.0083\%$ of a 5-minute RTD interval).
 
 \section{Experimental Results}
 \label{sec:results}
+We walk through the results in the same order as Fig.~\ref{fig:architecture}: anomaly scoring first, then energy-only trading, reserve co-optimization, and fake-price defense.
 
 \subsection{Detector Benchmarking}
-Fig.~\ref{fig:roc} compares ROC curves across candidate detector ensembles on the 6,216~h Primary Test Window against the 234 statistical proxy labels (3.76\% positive rate). Selecting the flag budget on Validation via $F_1$-optimal thresholding yields a 0.5\% budget for recurrent architectures, producing 32 test alerts in the Primary Test Window. At this operating point, both GRU-AE (0.978 ensemble AUROC; $0.965 \pm 0.011$ single-seed mean) and LSTM-AE (0.982 ensemble AUROC; $0.974 \pm 0.019$ single-seed mean) achieve 100.0\% precision against the statistical proxy labels (32/32 alerts matching proxy flags; 13.7\% recall). Multi-hub MV-LSTM and GNN-AE achieve ensemble AUROCs of 0.980 ($0.977 \pm 0.004$) and 0.967 ($0.959 \pm 0.020$) with 96.9\% precision against proxy labels at the 0.5\% budget (32 alerts). Non-recurrent baselines perform markedly worse: iForest attains 0.849 AUROC (13.8\% precision at 5.0\% budget), VAE attains 0.752 AUROC (20.6\% precision at 1.0\% budget), and DDPM attains 0.490 AUROC. Profit-based validation recalibration for the heuristic policy selects a tighter 0.3\% flag budget for GRU-AE (19 alerts; 100.0\% precision against statistical proxy labels), leaving heuristic profit unchanged at \$18,130.
+Fig.~\ref{fig:roc} plots receiver operating characteristic (ROC) curves for every detector ensemble on the 6,216~h Primary Test Window using the 234 statistical proxy labels (3.76\% positive rate). Picking the flag budget on Validation by best $F_1$ lands at 0.5\% for the recurrent models, which equals 32 test alerts. At that cutoff, both GRU-AE (0.978 area under the ROC curve [AUROC], 0.731 average precision [AP]; $0.965 \pm 0.011$ single-seed mean) and LSTM-AE (0.982 ensemble AUROC, 0.747 AP; $0.974 \pm 0.019$ single-seed mean) hit 100.0\% precision against the statistical proxy labels (all 32 alerts match proxy flags; 13.7\% recall). Looking at price sign tells an important story: 29 of GRU-AE's 32 alerts sit at \$0 or below, and only 3 catch upward peaks (Aug.~22, 2025 at \$107.43/MWh; Jan.~26, 2026 at \$88.02 and \$102.22/MWh). Tested separately against normal hours, GRU-AE scores 0.999 AUROC on negative flags and 0.959 on positive flags. At a wider 5.0\% budget (311 alerts), it catches every negative flag (113/113) and 55/121 positive flags at 54.0\% precision. Multi-hub MV-LSTM and GNN-AE reach 0.980 (0.721 AP; $0.977 \pm 0.004$ single-seed) and 0.967 AUROC (0.688 AP; $0.959 \pm 0.020$ single-seed), both at 96.9\% proxy precision across 32 alerts. The non-recurrent baselines trail badly. iForest lands at 0.849 AUROC (0.133 AP; 13.8\% precision at 5.0\% budget), VAE at 0.752 AUROC (0.177 AP; 20.6\% precision at 1.0\% budget), and DDPM at 0.490 AUROC (0.036 AP). Re-tuning the heuristic budget directly for Validation profit tightens GRU-AE to 0.3\% (19 alerts: 18 negative, 1 positive; 100.0\% proxy precision), with heuristic profit staying flat at \$18,130.
 
 Fig.~\ref{fig:timeline} contrasts the 234 statistical proxy flags against the 32 GRU-AE alerts across July 2025--March 2026 using separate event strips and a zoomed view of the August 2025 heatwave peak (\$107.43/MWh) alongside spring solar-curtailment troughs ($-\$13.51$/MWh).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\columnwidth]{roc_curves.png}
-\caption{ROC curves of 5-seed causal train-CDF detector ensembles evaluated against statistical proxy labels (234~h) on the 6,216~h Primary Test Window, with enlarged low-FPR inset ($\text{FPR} \le 0.12$).}
+\includegraphics[width=0.84\columnwidth]{roc_curves.png}
+\caption{ROC curves of 5-seed causal train-CDF detector ensembles evaluated against statistical proxy labels (234~h) on the 6,216~h Primary Test Window, with enlarged low-false-positive-rate inset ($\text{FPR} \le 0.12$).}
 \label{fig:roc}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.94\columnwidth]{test_timeline.png}
+\includegraphics[width=0.88\columnwidth]{test_timeline.png}
 \caption{Primary Test Window (6,216~h, Jul.~2025--Mar.~2026): (a) SP15 LMP time series; (b) separate event strips comparing statistical proxy flags (234~h) and GRU-AE alerts (32~h at 0.5\% budget, 100.0\% precision vs.\ proxy labels); (c) zoomed August 2025 heatwave peak (\$107.43/MWh).}
 \label{fig:timeline}
 \end{figure}
 
 \subsection{Energy-Only Arbitrage and Cycling Performance}
-Energy-only benchmarking evaluates a 10~MW/10~MWh BESS with $c_{\text{fee}} = \$0.50/\text{MWh}$, $c_{\text{deg}} = \$2.50/\text{MWh}$~\cite{Xu_BESS_Degradation}, and $\eta_{\text{rt}} = 80\%$. Table~\ref{tab:economics} and Fig.~\ref{fig:profit}(a) compare energy-only arbitrage profits and cycle wear across deterministic baselines, Q-learning state ablations, and DQN.
+For energy-only tests, the 10~MW/10~MWh battery pays $c_{\text{fee}} = \$0.50/\text{MWh}$ and $c_{\text{deg}} = \$2.50/\text{MWh}$~\cite{Xu_BESS_Degradation} at $\eta_{\text{rt}} = 80\%$. Table~\ref{tab:economics} and Fig.~\ref{fig:profit}(a) compare profits and battery wear across fixed baselines, tabular Q-learning state setups, and DQN.
 
-Unconditioned tabular Q-learning earns \$6,930 $\pm$ \$2,645 in energy-only arbitrage due to frequent switching between charging and discharging actions (action chattering). Conditioning the discrete Q-state on causal GRU-AE pattern scores increases test profit from \$6,930 to \$12,135 $\pm$ \$450---a +75.1\% gain relative to unconditioned Q-learning in energy-only arbitrage ($p = 0.0108$)---while the standard deviation across seeds fell by 83.0\%, from \$2,645 to \$450 ($p = 0.0046$; 58.4\% lower SD than Q+LSTM-AE at \$1,081). Conditioning on GRU-AE also cuts cycling wear by 24.0\% relative to unconditioned Q-learning ($89.7 \pm 14.8$ vs.\ $118.1 \pm 31.2$ EFCs, saving 284~MWh of throughput).
+Without anomaly scores, tabular Q-learning makes only \$6,930 $\pm$ \$2,645 because it flips too often between charging and discharging (action chattering). Adding GRU-AE scores raises test profit from \$6,930 to \$12,135 $\pm$ \$450, a +75.1\% gain over unconditioned Q-learning ($p = 0.0108$). More telling, the standard deviation across seeds fell by 83.0\%, from \$2,645 to \$450 ($p = 0.0046$; 58.4\% lower SD than Q+LSTM-AE at \$1,081). Battery wear drops 24.0\% too ($89.7 \pm 14.8$ vs.\ $118.1 \pm 31.2$ EFCs, or 284~MWh less energy cycled).
 
-As shown in Table~\ref{tab:economics}, other energy-only benchmarks earn higher single-product profits than Q+GRU-AE: Clairvoyant LP (\$50,954), 24-hour Rolling LP (\$48,135), the static quantile heuristic (\$18,130), Q+iForest (\$16,609 $\pm$ \$1,730), and Q+LSTM-AE (\$12,439 $\pm$ \$1,081). However, Q+iForest suffers $3.8\times$ larger cross-seed SD (\$1,730 vs.\ \$450) and weaker proxy separation (0.849 vs.\ 0.978 AUROC), while Q+GRU-AE reduces cycling by 24.9\% relative to the static quantile heuristic (89.7 vs.\ 119.4 EFCs). Deep Q-Networks achieve lower and more volatile energy-only returns (\$7,103 $\pm$ \$2,735 unconditioned; \$5,470 $\pm$ \$952 with GRU-AE).
+Several other energy-only policies still earn more than Q+GRU-AE in Table~\ref{tab:economics}: Clairvoyant LP (\$50,954), 24-hour Rolling LP (\$48,135), the static quantile heuristic (\$18,130), Q+iForest (\$16,609 $\pm$ \$1,730), and Q+LSTM-AE (\$12,439 $\pm$ \$1,081). Q+iForest pays for that extra return with $3.8\times$ wider seed spread (\$1,730 vs.\ \$450) and weaker anomaly ranking (0.849 vs.\ 0.978 AUROC). Compared with the static quantile heuristic, Q+GRU-AE cycles 24.9\% less (89.7 vs.\ 119.4 EFCs). DQN earns less and bounces more (\$7,103 $\pm$ \$2,735 without scores; \$5,470 $\pm$ \$952 with GRU-AE).
 
-Table~\ref{tab:perdetector} and Fig.~\ref{fig:profit}(b) report standalone heuristic dispatch and 24-hour directional spread trading per detector family. Among recurrent architectures, GRU-AE achieves the highest cumulative spread profit (\$215 over 32 trades; 78.1\% win rate), outperforming LSTM-AE (\$182; 32 trades; 75.0\%), VAE (\$131; 26 trades; 84.6\%), and DDPM (\$88; 164 trades; 52.4\%), while iForest captures \$502 across 217 high-volume trades (54.8\% win rate).
+Table~\ref{tab:perdetector} and Fig.~\ref{fig:profit}(b) show standalone heuristic trading and 24-hour directional spread profit and loss (PnL) for each detector. Among recurrent models, GRU-AE leads spread profit (\$215 over 32 trades; 78.1\% win rate), ahead of LSTM-AE (\$182; 32 trades; 75.0\%), VAE (\$131; 26 trades; 84.6\%), and DDPM (\$88; 164 trades; 52.4\%). High-volume iForest earns \$502 across 217 trades (54.8\% win rate).
 
 \begin{figure*}[!tbp]
 \centering
-\includegraphics[width=\textwidth]{profit_comparison.png}
+\includegraphics[width=0.94\textwidth]{profit_comparison.png}
 \caption{Primary Test Window energy-only performance: (a) clean net arbitrage profit comparing deterministic baselines (Rolling LP, Heuristic) against stochastic RL policies ($\text{mean} \pm \text{SD}$, $n=5$ seeds), where Q+GRU-AE gains +75.1\% in profit and cuts SD by 83.0\% relative to unconditioned Q-learning; (b) aligned 24-hour directional spread PnL and win rate per detector, with parenthetical values denoting the number of trades.}
 \label{fig:profit}
 \end{figure*}
@@ -320,32 +332,32 @@ LSTM-AE & \$18,130 & \$182 & 32 & 75.0\% \\
 \end{table}
 
 \subsection{Ancillary Reserve Co-Optimization}
-Applying the closed-form reserve allocation~\eqref{eq:headroom}--\eqref{eq:energy_res_ch} across CAISO AS clearing prices lifts Q+GRU-AE Primary Test Window revenue from \$12,135 (energy-only) to \textbf{\$322,137 $\pm$ \$6,266} (\$12,135 energy + \$310,002 AS capacity: RegDown \$212,205, NonSpin \$58,331, RegUp \$39,460, Spin \$6). When four-product reserve services are included, Q+GRU-AE outperforms the co-optimized quantile heuristic (\$275,280: \$18,130 energy + \$257,150 AS at 119.4 EFCs) by \textbf{+17.0\% (+\$46,857)} while using 24.9\% fewer EFCs (89.7 vs.\ 119.4). Relative to unconditioned Q-learning co-optimization (\$323,502 $\pm$ \$12,755), GRU-AE conditioning maintains comparable mean revenue while reducing cross-seed standard deviation by 50.9\% (\$6,266 vs.\ \$12,755). Under reserve co-optimization, 24-hour Rolling LP reaches \$391,849 (52.7 EFCs) versus \$393,261 for Clairvoyant LP.
+Adding the hourly reserve rule~\eqref{eq:headroom}--\eqref{eq:energy_res_ch} lifts Q+GRU-AE test revenue from \$12,135 (energy only) to \textbf{\$322,137 $\pm$ \$6,266}. Most of that comes from capacity payments (\$310,002 total: RegDown \$212,205, NonSpin \$58,331, RegUp \$39,460, Spin \$6). With all four reserves active, Q+GRU-AE beats the co-optimized quantile heuristic (\$275,280: \$18,130 energy + \$257,150 AS at 119.4 EFCs) by \textbf{+17.0\% (+\$46,857)} while cycling 24.9\% less (89.7 vs.\ 119.4 EFCs). Next to unconditioned co-optimized Q-learning (\$323,502 $\pm$ \$12,755), it earns almost the same average revenue with 50.9\% lower cross-seed SD (\$6,266 vs.\ \$12,755). On reserves, 24-hour Rolling LP reaches \$391,849 (52.7 EFCs), just behind Clairvoyant LP (\$393,261).
 
 \subsection{Telemetry Defense, Break-Even Precision, and Cross-Attack Transfer}
-Table~\ref{tab:adv_detect} evaluates both 24-hour Rolling LP and Q+GRU-AE under Naive, Adaptive, and Sinusoidal spoofing across Seeds 0--4. On clean unspoofed feeds, the 99\%-calibrated conservative XGBoost filter incurs 0.0\% ($\pm$ 0.0\%) clean-data profit overhead on both controllers. Unmitigated spoofing reduces 24-hour Rolling LP profit by 3.93\%--11.78\%, whereas conservative XGBoost sanitization recovers 42.9\% (Naive), 18.8\% (Adaptive), and \textbf{56.3\%} (Sinusoidal). Q+GRU-AE resists brief Naive and Adaptive impulses ($<0.7\%$ damage), but suffers $-28.38 \pm 8.02\%$ damage under persistent 12--24-hour sinusoidal waves; conservative XGBoost filtering recovers \textbf{+79.6\% $\pm$ 16.9\%} (+100.2\% at $F_1$-optimal; +94.5\% oracle).
+Table~\ref{tab:adv_detect} tests 24-hour Rolling LP and Q+GRU-AE under Naive, Adaptive, and Sinusoidal attacks across Seeds 0--4. On clean data, the 99\%-calibrated XGBoost filter costs 0.0\% ($\pm$ 0.0\%) on both controllers. Without defense, 24-hour Rolling LP drops 3.93\%--11.78\%; conservative XGBoost correction recovers 42.9\% (Naive), 18.8\% (Adaptive), and \textbf{56.3\%} (Sinusoidal). Q+GRU-AE barely flinches at brief Naive and Adaptive spikes ($<0.7\%$ mean loss), so near-zero denominators blow up the recovery SDs ($\pm 97.8\%$ and $\pm 226.0\%$). Long sinusoidal waves hurt Q+GRU-AE much more ($-28.38 \pm 8.02\%$), and conservative filtering recovers \textbf{+79.6\% $\pm$ 16.9\%} (+100.2\% at $F_1$-optimal; +94.5\% oracle).
 
 \begin{table*}[!t]
 \centering
 \caption{Adversarial Detection and Dual-Controller Recovery on the Primary Test Window (Seeds 0--4)}
 \label{tab:adv_detect}
 \scriptsize
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.2pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc}
 \toprule
 \textbf{Attack} & \textbf{Det.\ Rec.} & \textbf{Clf.\ AUC} & \textbf{LP Dmg.\ (\%)} & \textbf{LP Rec.\ $F_1$ (\%)} & \textbf{LP Rec.\ Con.\ (\%)} & \textbf{LP Rec.\ Or.\ (\%)} & \textbf{Q Dmg.\ (\%)} & \textbf{Q Rec.\ Con.\ (\%)} \\
 \midrule
-Naive & 0.771 & 0.960 & $-5.38 \pm 0.73$ & 49.8 & \textbf{42.9 $\pm$ 11.0} & 89.2 & $-0.69 \pm 2.19$ & +10.1 \\
-Adaptive & 0.680 & 0.947 & $-3.93 \pm 1.00$ & 24.2 & 18.8 $\pm$ 25.2 & 82.7 & $-0.03 \pm 1.44$ & +35.1 \\
+Naive & 0.771 & 0.960 & $-5.38 \pm 0.73$ & 49.8 & \textbf{42.9 $\pm$ 11.0} & 89.2 & $-0.69 \pm 2.19$ & $+10.1 \pm 97.8$ \\
+Adaptive & 0.680 & 0.947 & $-3.93 \pm 1.00$ & 24.2 & 18.8 $\pm$ 25.2 & 82.7 & $-0.03 \pm 1.44$ & $+35.1 \pm 226.0$ \\
 Sinusoidal & 0.755 & 0.962 & $-11.78 \pm 1.25$ & 60.1 & \textbf{56.3 $\pm$ 11.5} & 92.5 & \textbf{$-28.38 \pm 8.02$} & \textbf{+79.6 $\pm$ 16.9} \\
 \bottomrule
 \end{tabular*}
 \vspace{1pt}
-{\raggedright \scriptsize \textbf{Notes:} Abbreviations: \textbf{Det.\ Rec.}, Stage-1 detector recall at 12\% validation flag budget; \textbf{Clf.\ AUC}, XGBoost AUROC; \textbf{Dmg.}, unmitigated spoofing profit damage; \textbf{Rec.}, profit recovery~\eqref{eq:recovery} for 24-hour Rolling LP and Q+GRU-AE. Threshold settings: \textbf{$F_1$}, validation $F_1$-optimal threshold; \textbf{Con.}, conservative threshold calibrated to 99\% validation precision (achieving mean test precision of 99.4\% Naive, 96.9\% Adaptive, and 93.7\% Sinusoidal); \textbf{Or.}, oracle ground-truth mask. Q+GRU-AE sinusoidal recovery reaches +100.2\% ($F_1$) and +94.5\% (Or.).\par}
+{\raggedright \scriptsize \textbf{Notes:} Abbreviations: \textbf{Det.\ Rec.}, Stage-1 detector recall at 12\% validation flag budget; \textbf{Clf.\ AUC}, XGBoost AUROC; \textbf{Dmg.}, unmitigated spoofing profit damage; \textbf{Rec.}, profit recovery~\eqref{eq:recovery} for 24-hour Rolling LP and Q+GRU-AE. Threshold settings: \textbf{$F_1$}, validation $F_1$-optimal threshold; \textbf{Con.}, conservative threshold calibrated to 99\% validation precision (mean test precision: 99.4\% Naive, 96.9\% Adaptive, 93.7\% Sinusoidal); \textbf{Or.}, oracle ground-truth mask. Q+GRU-AE sinusoidal recovery reaches +100.2\% ($F_1$) and +94.5\% (Or.).\par}
 \end{table*}
 
-Table~\ref{tab:breakeven} and Fig.~\ref{fig:breakeven} quantify the break-even precision boundary~\eqref{eq:breakeven} for 24-hour Rolling LP evaluated at the validation $F_1$-optimal XGBoost operating threshold, where both true and false positives occur across seeds (aggregate $p = 0.837$; per-attack $p = 0.92, 0.87, 0.72$), rather than the 99\%-calibrated conservative setting of Table~\ref{tab:adv_detect}. At the $F_1$-optimal threshold, XGBoost saves \$19.58/h per TP while incurring a loss of \$16.41/h per FP, yielding $\bar{p}^* = 0.513 \pm 0.203$ (per-attack $\bar{p}^*$: Naive 0.505, Adaptive 0.727, Sinusoidal 0.348). Because operating precision $p = 0.837$ clears $\bar{p}^*$ by 32.4 percentage points, sanitization adds net economic value. Conversely, the $|z|>k$ baseline incurs a loss of \$271.62/h per FP and requires $\bar{p}^* = 0.952 \pm 0.035 > p = 0.790$, destroying value. Under discrete Q+GRU-AE, false positives cause negligible peak suppression outside persistent sinusoidal drift.
+Table~\ref{tab:breakeven} and Fig.~\ref{fig:breakeven} quantify the break-even precision boundary~\eqref{eq:breakeven} for 24-hour Rolling LP at the validation $F_1$-optimal XGBoost operating threshold, where both true and false positives occur across seeds (aggregate $p = 0.837$; per-attack $p = 0.92, 0.87, 0.72$), rather than the conservative 99\% setting in Table~\ref{tab:adv_detect}. TP and FP subsets are evaluated separately relative to the attacked baseline, measuring average marginal value per flagged hour rather than strictly additive event values under coupled SoC limits. At the $F_1$-optimal threshold, XGBoost saves \$19.58/h per TP while incurring a loss of \$16.41/h per FP. Averaging~\eqref{eq:breakeven} across the 13 valid seeded runs (Naive seed~1 has no FPs; Adaptive seed~0 gives +\$1.49/h per FP) gives $\bar{p}^* = 0.513 \pm 0.203$. That differs from $16.41/(16.41+19.58)=0.456$ on column averages simply because averaging ratios is not the same as dividing averages (per-attack $\bar{p}^*$: Naive 0.505, Adaptive 0.727, Sinusoidal 0.348). Operating precision $p = 0.837$ clears $\bar{p}^*$ by 32.4 percentage points, so filtering pays off. The $|z|>k$ rule goes the other way. It loses \$271.62/h per FP and needs $\bar{p}^* = 0.952 \pm 0.035 > p = 0.790$, draining profit. For discrete Q+GRU-AE, false alarms cause little peak loss outside long sinusoidal waves.
 
 \begin{table}[!t]
 \centering
@@ -366,16 +378,16 @@ Robust-$z$ Rule ($|z|>k$) & 0.790 & +\$1.16 & $-\$271.62$ & \textbf{0.952 $\pm$ 
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\columnwidth]{breakeven_tradeoff.png}
+\includegraphics[width=0.84\columnwidth]{breakeven_tradeoff.png}
 \caption{24-hour Rolling LP break-even trade-offs on the Primary Test Window evaluated at the validation $F_1$-optimal XGBoost operating threshold ($p=0.837$ overall; $0.92$, $0.87$, and $0.72$ per attack), compared against the $|z|>k$ baseline ($p=0.790$): (a) expected net value vs.\ precision $p$; (b) required $\bar{p}^*$ vs.\ achieved precision. Table~\ref{tab:adv_detect} instead reports the conservative 99\% validation-precision setting (93.7\%--99.4\%).}
 \label{fig:breakeven}
 \end{figure}
 
-Fig.~\ref{fig:transfer} and Table~\ref{tab:transfer} evaluate 12 cross-attack transfer pairs across Seeds 0--4 using the conservative 99\%-calibrated classifier. Although Naive-to-Adaptive transfer achieves 0.931 AUROC and 1.000 precision, recall drops to 0.358, yielding $-25.9 \pm 19.3\%$ Rolling LP recovery because partially unattenuated ramp slopes mislead the 24-hour LP lookahead. Leave-one-out multi-source training improves Naive target recovery ($+44.7 \pm 15.8\%$) and Sinusoidal transfer (+6.2\% Rolling LP; +9.9\% Q+GRU-AE), yet still fails to transfer to Adaptive ramps ($-23.9\%$ Rolling LP).
+Fig.~\ref{fig:transfer} and Table~\ref{tab:transfer} test 12 cross-attack transfer pairs across Seeds 0--4 using the conservative 99\%-calibrated classifier. Although Naive-to-Adaptive transfer reaches 0.931 AUROC and 1.000 precision, recall drops to 0.358, giving $-25.9 \pm 19.3\%$ Rolling LP recovery because unfiltered ramp slopes still mislead the 24-hour LP lookahead. Training on two other attacks helps Naive targets ($+44.7 \pm 15.8\%$) and Sinusoidal targets (+6.2\% Rolling LP; +9.9\% Q+GRU-AE), yet still fails on Adaptive ramps ($-23.9\%$ Rolling LP).
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.92\columnwidth]{transfer_heatmap.png}
+\includegraphics[width=0.84\columnwidth]{transfer_heatmap.png}
 \caption{Cross-attack transfer on the Primary Test Window across Seeds 0--4: (a) classifier AUROC (0.744--0.962); (b) 24-hour Rolling LP conservative recovery on a zero-centered diverging color scale, highlighting negative transfer ($-25.9\%$ for a classifier trained on naive attacks and tested on adaptive ramps). Values in parentheses show cross-seed SD across five seeds rounded to the nearest integer percentage point.}
 \label{fig:transfer}
 \end{figure}
@@ -410,36 +422,37 @@ Naive+Adapt. & Sinusoidal & 0.871 & 0.988 & 0.218 & $+6.2 \pm 6.0$ \\
 
 \section{Discussion}
 \label{sec:discussion}
+Next we unpack why certain models worked better, what trade-offs matter for operators, and where the setup falls short.
 
-\subsection{Why Recurrent Autoencoders Outperform VAE and DDPM}
-The detector trade-off centers on baseline reconstruction fidelity versus spike sensitivity. Although VAE exhibits lower positive spike underestimation (+10.7\% vs.\ +49.2\% for GRU-AE), its global Gaussian latent prior increases baseline reconstruction error (\$30.29/MWh RMSE vs.\ \$19.48/MWh for GRU-AE), compressing signal-to-noise separation to 0.752 AUROC. Without temporal conditioning, DDPM yields near-chance ranking (0.490 AUROC). By contrast, the L2-regularized 4-dimensional GRU-AE tracks routine diurnal solar ramps cleanly while isolating both scarcity peaks and negative solar curtailments, achieving $2.1\times$ lower RMSE seed SD than LSTM-AE (\$1.16 vs.\ \$2.43/MWh).
+\subsection{Why Recurrent Autoencoders Beat VAE and DDPM}
+Normal-day accuracy mattered more than spike height. VAE misses slightly less on positive peaks (+10.7\% vs.\ +49.2\% for GRU-AE), yet its bell-shaped latent prior pushes normal-day root mean squared error (RMSE) up to \$30.29/MWh (versus \$19.48/MWh for GRU-AE). That extra noise drops its AUROC to 0.752. Without time conditioning, DDPM hovers near random guessing (0.490 AUROC). The L2-regularized 4-value GRU-AE handles routine solar days cleanly while catching sharp drops and peaks, and its RMSE varies $2.1\times$ less across seeds than LSTM-AE (\$1.16 vs.\ \$2.43/MWh).
 
-\subsection{Dispatch Policy Trade-Offs: Stability, Cycling, and Reserves}
-The control experiments expose three clear economic trade-offs across controller families:
+\subsection{Policy Trade-Offs: Stability, Cycling, and Reserves}
+Three practical trade-offs stand out when comparing controllers:
 \begin{enumerate}
-\item \textit{Tabular contraction vs.\ neural instability:} Under heavy-tailed LMPs, DQN suffers gradient interference across shared neural weights even with Huber loss clipping. Discretizing state into 250 cells isolates extreme price spikes within upper $p_z$ bins and enforces the $\gamma$-contraction in~\eqref{eq:contraction}, enabling GRU-AE conditioning to stabilize tabular Q-learning across random seeds.
-\item \textit{Energy-only profit vs.\ variance and cycling:} Q+iForest earns higher energy-only return than Q+GRU-AE (\$16,609 vs.\ \$12,135) because tree splits react aggressively to short-window price ratios, but incurs $3.8\times$ larger cross-seed SD and weaker anomaly separation. Similarly, the static quantile heuristic and 24-hour Rolling LP earn higher energy-only revenue than Q+GRU-AE, yet Q+GRU-AE operates with 24.9\% fewer EFCs than the static heuristic.
-\item \textit{Single-product vs.\ four-product value:} When ancillary reserve co-optimization is active, Q+GRU-AE's conservative energy cycling preserves upward and downward headroom, outperforming the co-optimized quantile heuristic by +17.0\% while halving the seed-to-seed variance of unconditioned Q-learning co-optimization.
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\item \textit{Tabular updates vs.\ neural instability:} Rare extreme LMPs send conflicting gradients through shared DQN weights even with Huber clipping. Putting states into 250 discrete bins traps extreme prices in the edge $p_z$ bins. Combined with~\eqref{eq:contraction}, that lets GRU-AE scores steady tabular Q-learning across seeds.
+\item \textit{Energy-only profit vs.\ seed spread and wear:} Q+iForest beats Q+GRU-AE on energy alone (\$16,609 vs.\ \$12,135) because tree splits react hard to short-term ratios. The price is $3.8\times$ wider seed spread and weaker anomaly separation. The static quantile rule and 24-hour Rolling LP also out-earn Q+GRU-AE on energy only, though Q+GRU-AE runs 24.9\% fewer EFCs than the static rule.
+\item \textit{Energy alone vs.\ four-product reserves:} Once ancillary reserves turn on, lighter energy cycling leaves Q+GRU-AE with extra headroom. It beats the co-optimized quantile rule by +17.0\%, and its cross-seed SD is roughly half that of unconditioned co-optimized Q-learning (\$12,755 down to \$6,266, a 50.9\% SD cut and 75.9\% lower variance).
 \end{enumerate}
 
-\subsection{Precision--Recall Asymmetry and Cross-Attack Failure}
-Cross-attack evaluation demonstrates that high AUROC and high precision do not guarantee economic safety. When a classifier trained on naive pulses or sinusoidal waves encounters subtle adaptive ramps, recall falls to 15.0\%--35.8\%: the filter removes only the peak tips of raised-cosine ramps while leaving their rising and falling slopes intact, distorting the 24-hour LP lookahead and yielding negative LP recovery ($-25.9\%$ and $-17.3\%$). Meanwhile, the break-even analysis explains why learned multi-feature classification outperforms static $|z|>k$ rules: because $|z|>k$ fires indiscriminately on legitimate price spikes, each false positive costs \$271.62/h, placing its break-even precision ($\bar{p}^*=0.952$) beyond reach.
+\subsection{Why High AUROC Still Fails Across Attack Shapes}
+High AUROC and high precision do not automatically protect revenue. Take a classifier trained on sharp pulses or wave attacks and hand it smooth adaptive ramps: recall plunges to 15.0\%--35.8\%. Only the tops of the hill-shaped ramps get clipped. Their rising and falling sides stay put, tricking the 24-hour LP lookahead into negative recovery ($-25.9\%$ and $-17.3\%$). The break-even check also explains why learned multi-feature screening beats $|z|>k$. Because a bare $z$-score cannot tell real scarcity from a spoofed spike, each false alarm costs \$271.62/h and pushes $\bar{p}^*=0.952$ out of reach.
 
-\subsection{Execution Latency and Operational Limits}
-With 0.055~ms/h feature extraction and 4.96~ms per 24-hour GRU-AE block (24.8~ms for the 5-seed ensemble, $<0.0083\%$ of a 5-minute RTD interval), the pipeline meets real-time latency constraints with zero clean-data overhead under 99\%-calibrated filtering. Three operational boundaries remain:
-(1)~\textit{Degradation physics:} linear throughput wear (\$2.50/MWh)~\cite{Xu_BESS_Degradation} approximates cycle aging without modeling electro-thermal fatigue or cell temperature;
-(2)~\textit{Market settlement structure:} empirical results reflect CAISO DAM and reserve clearing mechanics, whereas ERCOT or PJM deployments require market-specific recalibration; and
-(3)~\textit{Price-taking behavior:} the 10~MW/10~MWh unit acts as a price-taker rather than modeling bi-level strategic bidding.
+\subsection{Run Time and Practical Limits}
+Compute time is tiny: 0.055~ms/h for feature extraction and 4.96~ms per 24-hour GRU-AE block (24.8~ms for 5 seeds, under 0.0083\% of a 5-minute RTD interval), with 0.0\% clean-data cost at the 99\%-calibrated setting. A few real-world limits still apply. Linear cycling cost (\$2.50/MWh)~\cite{Xu_BESS_Degradation} ignores heat and cell temperature aging. Our numbers reflect CAISO DAM and reserve rules, so ERCOT or PJM would need fresh tuning. Last, we treat the 10~MW/10~MWh battery as a price-taker rather than modeling strategic bidding.
 
 \section{Conclusion}
 \label{sec:conclusion}
-This study presented a causal framework for anomaly-aware battery arbitrage and telemetry defense over 27,840 CAISO hours (2023--2026) that separates XGBoost telemetry screening, GRU-AE market pattern scoring, and tabular Q-learning dispatch. On the 6,216~h Primary Test Window, the 5-seed GRU-AE ensemble achieves 0.978 AUROC and 100.0\% precision against statistical proxy labels at a 0.5\% flag budget (32 alerts). Conditioning tabular Q-learning on GRU-AE pattern scores increases energy-only test profit by +75.1\% relative to unconditioned Q-learning (\$6,930 to \$12,135, while deterministic 24-hour Rolling LP and the static quantile heuristic achieve higher energy-only profits), cuts cross-seed SD by 83.0\%, reduces cycling by 24.0\%, and reaches \$322,137 under four-product reserve co-optimization (+17.0\% over the co-optimized quantile heuristic). Against sinusoidal spoofing, calibrated XGBoost sanitization satisfies the analytical break-even threshold ($\bar{p}^*=0.513$) with 0.0\% clean-data overhead and recovers +56.3\% (24-hour Rolling LP) and +79.6\% (Q+GRU-AE) of losses. A key limitation remains cross-attack generalization: because recall drops on unfamiliar ramp shapes, classifiers trained on naive pulses or sinusoidal waves yield negative Rolling LP recovery ($-25.9\%$ and $-17.3\%$) when tested on adaptive ramps despite high AUROC and precision, underscoring the need for out-of-distribution defense calibration in future work.
+We tested a causal battery arbitrage and fake-price defense pipeline over 27,840 CAISO hours (2023--2026), splitting XGBoost telemetry screening, GRU-AE pattern scoring, and tabular Q-learning dispatch into separate steps. On the 6,216~h Primary Test Window, the 5-seed GRU-AE ensemble achieves 0.978 AUROC and 100.0\% precision against statistical proxy labels at a 0.5\% flag budget (32 alerts: 29 negative-price and 3 positive-price hours). Pairing GRU-AE with tabular Q-learning raises energy-only profit by +75.1\% over unconditioned Q-learning (\$6,930 to \$12,135, behind 24-hour Rolling LP and the static quantile rule on energy alone), cuts cross-seed SD by 83.0\%, trims cycling by 24.0\%, and reaches \$322,137 with four-product reserves (+17.0\% over the co-optimized quantile rule). On sinusoidal spoofing, calibrated XGBoost filtering beats its break-even bar ($\bar{p}^*=0.513$) at 0.0\% clean-data cost, recovering +56.3\% (24-hour Rolling LP) and +79.6\% (Q+GRU-AE) of losses. Cross-attack transfer is the main open weakness. Classifiers trained on naive pulses or sinusoidal waves lose recall on smooth adaptive ramps and produce negative Rolling LP recovery ($-25.9\%$ and $-17.3\%$) despite high AUROC and precision. Hardening telemetry filters against unseen attack shapes is the clearest next step.
 
-\vspace{2pt}
-\noindent\textbf{Data and Code Availability:} Code and reproducibility scripts are available at \url{https://github.com/k-keshav-aggarwal/battery-storage-optimization-energy-ancillary}. Market data are publicly available via CAISO OASIS~\cite{CAISO}.
+\vspace{1pt}
+\noindent\textbf{Data and Code Availability:} Code and scripts are at \url{https://github.com/k-keshav-aggarwal/battery-storage-optimization-energy-ancillary}. Market data are public via CAISO OASIS~\cite{CAISO}.
 
 \begingroup
-\footnotesize
+\scriptsize
+\linespread{0.92}\selectfont
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \endgroup
